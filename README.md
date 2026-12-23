@@ -147,11 +147,11 @@ The GitHub Pages workflow and `bun run test:unlighthouse` use Bun end to end. Th
 
 ## Further docs
 
-- [ARCHITECTURE.md](/home/moenarch/moritzbrantner/next-template/ARCHITECTURE.md)
+- [ARCHITECTURE.md](./ARCHITECTURE.md)
 - [SCAFFOLD_ALIGNMENT.md](./SCAFFOLD_ALIGNMENT.md)
 - [docs/development.md](./docs/development.md)
-- [docs/platform-layout.md](/home/moenarch/moritzbrantner/next-template/docs/platform-layout.md)
-- [docs/adding-an-app-pack.md](/home/moenarch/moritzbrantner/next-template/docs/adding-an-app-pack.md)
-- [docs/production-readiness.md](/home/moenarch/moritzbrantner/next-template/docs/production-readiness.md)
-- [docs/updating-from-upstream.md](/home/moenarch/moritzbrantner/next-template/docs/updating-from-upstream.md)
-- [docs/releasing-packages.md](/home/moenarch/moritzbrantner/next-template/docs/releasing-packages.md)
+- [docs/platform-layout.md](./docs/platform-layout.md)
+- [docs/adding-an-app-pack.md](./docs/adding-an-app-pack.md)
+- [docs/production-readiness.md](./docs/production-readiness.md)
+- [docs/updating-from-upstream.md](./docs/updating-from-upstream.md)
+- [docs/releasing-packages.md](./docs/releasing-packages.md)
