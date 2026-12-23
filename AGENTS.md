@@ -68,10 +68,8 @@ There is no root `release` or `publish` script. Package publishing is documented
 - `packages/*/dist/`, root `dist/`, `.next/`, `out/`, `.generated/`, `coverage/`, `test-results/`, `playwright-report/`, and `public/local-profile-images/`.
 - Environment files such as `.env` and `.env.local`; update examples instead when documenting required variables.
 
-## Search And Orientation
+## Where To Start
 
-- Prefer `rg --files` to list files and `rg "<term>"` to search source.
-- Use focused file reads (`sed -n`, `nl -ba`) after search results identify likely owners.
 - Useful starting points: `package.json`, `README.md`, `ARCHITECTURE.md`, `docs/platform-layout.md`, `docs/development.md`, `app.config.ts`, and `app.manifest.ts`.
 
 ## Docker And Codex/T3 Cleanup
