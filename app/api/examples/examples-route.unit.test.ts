@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/src/auth.server', () => ({
+vi.mock('@/src/auth/session.server', () => ({
   getAuthSession: vi.fn().mockResolvedValue(null),
 }));
 

@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from '@moritzbrantner/ui';
 import { LocalizedLink } from '@/i18n/server-link';
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import { listProfileFollowersByTagUseCase } from '@/src/domain/profile/use-cases';
 import { isSiteFeatureEnabled } from '@/src/foundation/features/access';
 import { createTranslator } from '@/src/i18n/messages';

@@ -11,7 +11,7 @@ import type {
   ProfileSearchEntry,
 } from '@/src/domain/profile/use-cases';
 import { readProblemDetail } from '@/src/http/problem-client';
-import { useTranslations } from '@/src/i18n';
+import { useTranslations } from '@/src/i18n/client';
 import { formatProfileTag } from '@/src/profile/tags';
 
 type FollowMutationResponse = {

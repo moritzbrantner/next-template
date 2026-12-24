@@ -16,9 +16,9 @@ import {
 } from '@moritzbrantner/ui';
 import { LocalizedLink } from '@/i18n/server-link';
 import { withLocalePath } from '@/i18n/routing';
-import { isAdmin, isSuperAdmin } from '@/lib/authorization';
+import { isAdmin, isSuperAdmin } from '@/src/domain/authorization';
 import { getAuthorizedAdminPageDefinitions } from '@/src/admin/pages';
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import { sendAccountVerificationEmailForUser } from '@/src/auth/account-lifecycle';
 import { updateAdminUserStatusUseCase } from '@/src/domain/admin-users/use-cases';
 import { hasPermissionForRole } from '@/src/domain/authorization/service';

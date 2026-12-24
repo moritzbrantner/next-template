@@ -12,9 +12,9 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@/src/components",
+    "components": "@/apps/showcase/components",
     "ui": "@/components/ui",
-    "lib": "@/lib"
+    "lib": "@/src"
   },
   "registries": {
     "@remocn": "https://www.remocn.dev/r/{name}.json"

@@ -4,7 +4,7 @@ import { ForgotPasswordForm } from '@/components/auth/forgot-password-form';
 import { LoginForm } from '@/components/auth/login-form';
 import { RegisterForm } from '@/components/auth/register-form';
 import { ResetPasswordForm } from '@/components/auth/reset-password-form';
-import { I18nProvider } from '@/src/i18n';
+import { I18nProvider } from '@/src/i18n/client';
 import { authPages } from '@/messages/en/auth-pages';
 
 const loginForm = authPages.login.form;

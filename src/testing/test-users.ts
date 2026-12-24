@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { eq } from 'drizzle-orm';
 
-import { hashPassword } from '@/lib/password';
+import { hashPassword } from '@/src/auth/password';
 import { classifyNavigationPathname } from '@/src/analytics/navigation-classification';
 import { getDb } from '@/src/db/client';
 import {

@@ -2,7 +2,7 @@ import { loadActiveApp } from '@/src/app-config/load-active-app';
 import type { AppManifest } from '@/src/app-config/contracts';
 import type { FoundationFeatureKey } from '@/src/app-config/feature-keys';
 import { isFeatureEnabled } from '@/src/foundation/features/runtime';
-import type { AppPermissionKey, AppRole } from '@/lib/authorization';
+import type { AppPermissionKey, AppRole } from '@/src/domain/authorization';
 import { hasPermissionForRole } from '@/src/domain/authorization/service';
 
 export const adminPageDefinitions = [

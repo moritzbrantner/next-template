@@ -1,6 +1,6 @@
 import { eq, like, or } from 'drizzle-orm';
 
-import { verifyPassword } from '@/lib/password';
+import { verifyPassword } from '@/src/auth/password';
 import type { AccountCapabilities } from '@/src/auth/oauth/types';
 import {
   requestPasswordReset,

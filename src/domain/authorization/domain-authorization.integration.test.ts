@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { AppSession } from '@/src/auth';
+import type { AppSession } from '@/src/auth/session';
 import {
   getAdminActionPermissions,
   getAdminAuthorization,

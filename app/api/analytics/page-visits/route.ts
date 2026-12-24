@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 import { recordPageVisit } from '@/src/analytics/page-visits';
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import { problem, ProblemError } from '@/src/http/errors';
 import { createApiRoute } from '@/src/http/route';
 import { getConsentState } from '@/src/privacy/consent';

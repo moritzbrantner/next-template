@@ -14,7 +14,7 @@ import {
   hasRole,
   isAdmin,
   isSuperAdmin,
-} from '@/lib/authorization';
+} from '@/src/domain/authorization';
 
 describe('authorization helpers', () => {
   it('evaluates role hierarchy via hasRole', () => {

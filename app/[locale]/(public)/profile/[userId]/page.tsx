@@ -10,7 +10,7 @@ import {
   Button,
 } from '@moritzbrantner/ui';
 import { LocalizedLink } from '@/i18n/server-link';
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import {
   getProfileViewByTagUseCase,
   listFriendProfilesUseCase,

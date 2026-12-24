@@ -1,9 +1,9 @@
 import { LocaleShell } from '@/components/locale-shell';
 import { loadActiveApp } from '@/src/app-config/load-active-app';
-import { I18nProvider } from '@/src/i18n';
+import { I18nProvider } from '@/src/i18n/client';
 import { getMessages } from '@/src/i18n/messages';
 import { publicWebsiteNamespaces } from '@/src/i18n/namespaces';
-import { loadAppContext } from '@/src/runtime.functions';
+import { loadAppContext } from '@/src/runtime/app-context';
 import { resolveLocale } from '@/src/server/page-guards';
 import {
   getActiveAnnouncements,

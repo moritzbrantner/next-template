@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 import { RemocnPlayerPreview } from '@/apps/showcase/components/remocn-player-preview';
-import type { TerminalLine } from '@/src/components/remocn/terminal-simulator';
+import type { TerminalLine } from '@/apps/showcase/components/remocn/terminal-simulator';
 
 const docsUrl = 'https://www.remocn.dev/docs/components';
 const installUrl = 'https://www.remocn.dev/docs/getting-started/installation';

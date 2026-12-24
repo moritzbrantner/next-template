@@ -19,10 +19,10 @@ import {
 } from '@moritzbrantner/ui';
 import { Link, usePathname } from '@/i18n/navigation';
 
-import type { AppSession } from '@/src/auth';
+import type { AppSession } from '@/src/auth/session';
 import type { AccountCapabilities } from '@/src/auth/oauth/types';
 import type { ProfileDirectoryEntry } from '@/src/domain/profile/use-cases';
-import { useTranslations } from '@/src/i18n';
+import { useTranslations } from '@/src/i18n/client';
 import type { ConsentState } from '@/src/privacy/contracts';
 import type { FollowerVisibilityRole } from '@/src/profile/follower-visibility';
 import {

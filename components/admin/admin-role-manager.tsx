@@ -2,11 +2,11 @@
 
 import { useState, type FormEvent } from 'react';
 
-import type { AppRole } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
 import { useRouter } from '@/i18n/navigation';
 import { Button, Label } from '@moritzbrantner/ui';
 import { readProblemDetail } from '@/src/http/problem-client';
-import { useTranslations } from '@/src/i18n';
+import { useTranslations } from '@/src/i18n/client';
 
 const roleOptions = [
   'SUPERADMIN',

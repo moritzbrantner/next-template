@@ -5,8 +5,8 @@ import {
   canManageUsers,
   canViewReports,
   type AppRole,
-} from '@/lib/authorization';
-import type { AppSession } from '@/src/auth';
+} from '@/src/domain/authorization';
+import type { AppSession } from '@/src/auth/session';
 import {
   failure,
   success,

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { Input } from '@moritzbrantner/ui';
-import { useLocale, useTranslations } from '@/src/i18n';
+import { useLocale, useTranslations } from '@/src/i18n/client';
 import {
   backgroundOptions,
   formatDatePreview,

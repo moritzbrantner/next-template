@@ -1,6 +1,6 @@
 import { and, asc, count, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 
-import type { AppRole } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
 import { getDb } from '@/src/db/client';
 import { notifications, pageVisits, userFollows, users } from '@/src/db/schema';
 import { buildProfileImageUrl } from '@/src/profile/object-storage';

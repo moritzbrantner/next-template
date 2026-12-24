@@ -50,7 +50,7 @@ vi.mock('@/i18n/navigation', () => ({
   }),
 }));
 
-vi.mock('@/src/i18n', () => ({
+vi.mock('@/src/i18n/client', () => ({
   useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));

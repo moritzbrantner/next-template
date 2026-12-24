@@ -1,4 +1,4 @@
-import type { AppPermissionKey, AppRole } from '@/lib/authorization';
+import type { AppPermissionKey, AppRole } from '@/src/domain/authorization';
 import type { FoundationFeatureKey } from '@/src/app-config/feature-keys';
 import {
   type AppPageDefinition,

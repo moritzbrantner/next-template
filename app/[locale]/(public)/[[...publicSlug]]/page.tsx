@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
 import { routing } from '@/i18n/routing';
-import { I18nProvider } from '@/src/i18n';
+import { I18nProvider } from '@/src/i18n/client';
 import { getMessages } from '@/src/i18n/messages';
 import { isPublicPageRedirectResult } from '@/src/app-config/contracts';
 import { loadActiveApp } from '@/src/app-config/load-active-app';

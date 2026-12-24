@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { signInSession } from '@/src/auth.server';
+import { signInSession } from '@/src/auth/session.server';
 import { updateProfileImageUseCase } from '@/src/domain/profile/use-cases';
 import { getLogger } from '@/src/observability/logger';
 import { problem, ProblemError } from '@/src/http/errors';

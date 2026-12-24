@@ -20,7 +20,11 @@ import {
   groups,
   users,
 } from '@/src/db/schema';
-import { isAdmin, isSuperAdmin, type AppRole } from '@/lib/authorization';
+import {
+  isAdmin,
+  isSuperAdmin,
+  type AppRole,
+} from '@/src/domain/authorization';
 import type {
   ChatMessageKind,
   ChatMessageMetadata,
