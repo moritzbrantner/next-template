@@ -23,11 +23,6 @@ if [[ -z "${AUTH_URL:-}" && -z "${NEXTAUTH_URL:-}" ]]; then
   missing+=("AUTH_URL or NEXTAUTH_URL")
 fi
 
-if [[ "${EMAIL_PROVIDER:-console}" == "resend" ]]; then
-  require_env "RESEND_API_KEY"
-  require_env "EMAIL_FROM"
-fi
-
 if [[ "${EMAIL_PROVIDER:-console}" == "mailpit" ]]; then
   require_env "MAILPIT_BASE_URL"
 fi

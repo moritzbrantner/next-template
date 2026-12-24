@@ -17,7 +17,7 @@ cleanup() {
 }
 
 resolve_e2e_base_url() {
-  "$BUN_BINARY" "${SCRIPT_DIR}/resolve-e2e-base-url.mjs"
+  E2E_DEFAULT_BASE_URL="$SITE_URL" "$BUN_BINARY" "${SCRIPT_DIR}/resolve-e2e-base-url.mjs"
 }
 
 trap cleanup EXIT

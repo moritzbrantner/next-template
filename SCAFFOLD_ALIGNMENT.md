@@ -34,7 +34,6 @@ Shared:
 
 - root `app.manifest.ts`
 - `.platform-upgrader.json`
-- package registry auth for shared `@moritzbrantner/*` packages
 - standalone repo semantics (`entryWorkspace: '.'`)
 - shared package contract for `@moritzbrantner/ui`
 

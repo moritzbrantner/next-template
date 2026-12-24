@@ -2,11 +2,9 @@ import { deflateSync } from 'node:zlib';
 
 import { expect, type Page } from '@playwright/test';
 
+import { createE2EEnvironment } from '@/scripts/e2e/environment';
 import { TEST_USERS } from '@/src/testing/test-users';
 
-const DEFAULT_MAILPIT_BASE_URL = 'http://127.0.0.1:8025';
-const DEFAULT_E2E_BASE_URL = 'http://127.0.0.1:3006';
-const DEFAULT_INTERNAL_CRON_SECRET = 'e2e-internal-cron-secret';
 const E2E_CLIENT_IP_PREFIX = '198.51.100';
 const e2eClientIpByPage = new WeakMap<Page, string>();
 let nextE2EClientIpSuffix = 1;
@@ -236,15 +234,15 @@ export function createSolidPngBuffer(input: {
 }
 
 function getMailpitBaseURL() {
-  return process.env.MAILPIT_BASE_URL ?? DEFAULT_MAILPIT_BASE_URL;
+  return createE2EEnvironment().MAILPIT_BASE_URL;
 }
 
 function getE2EBaseURL() {
-  return process.env.E2E_BASE_URL ?? DEFAULT_E2E_BASE_URL;
+  return createE2EEnvironment().E2E_BASE_URL;
 }
 
 function getInternalCronSecret() {
-  return process.env.INTERNAL_CRON_SECRET ?? DEFAULT_INTERNAL_CRON_SECRET;
+  return createE2EEnvironment().INTERNAL_CRON_SECRET;
 }
 
 function getMessageList(payload: unknown) {

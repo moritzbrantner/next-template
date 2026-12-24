@@ -38,6 +38,7 @@ const rawEnvSchema = z.object({
   SMTP_PASSWORD: z.string().optional(),
   SMTP_SECURE: booleanStringSchema.optional(),
   IMAGE_REMOTE_HOSTS: z.string().optional(),
+  DEV_ALLOWED_ORIGINS: z.string().optional(),
   PROFILE_IMAGE_STORAGE_REGION: z.string().optional(),
   PROFILE_IMAGE_STORAGE_ENDPOINT: z.string().url().optional(),
   PROFILE_IMAGE_STORAGE_FORCE_PATH_STYLE: booleanStringSchema.optional(),
@@ -64,6 +65,9 @@ const rawEnvSchema = z.object({
   TENOR_API_KEY: z.string().optional(),
   TENOR_CLIENT_KEY: z.string().optional(),
 });
+
+/** Every variable the app reads. `.env.example` must name each of them. */
+export const appEnvKeys = Object.keys(rawEnvSchema.shape);
 
 export type AppEnv = {
   nodeEnv: 'development' | 'test' | 'production';
@@ -112,6 +116,9 @@ export type AppEnv = {
   };
   images: {
     remoteHosts: readonly string[];
+  };
+  devServer: {
+    allowedOrigins: readonly string[];
   };
   storage: {
     region: string;
@@ -221,6 +228,26 @@ function parseRateLimitOverrides(value?: string) {
       { cause: error },
     );
   }
+}
+
+function parseList(value?: string) {
+  return (value ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+function parseDevAllowedOrigins(value?: string) {
+  const hosts = parseList(value);
+
+  // Next.js compares hostnames only, so a scheme or port would never match.
+  if (hosts.some((host) => !/^(\*{1,2}\.)?[a-z0-9.-]+$/i.test(host))) {
+    throw new Error(
+      'Invalid environment configuration: DEV_ALLOWED_ORIGINS must be a comma-separated list of hostnames without scheme or port.',
+    );
+  }
+
+  return [...new Set(['127.0.0.1', ...hosts])];
 }
 
 export function resetEnvForTests() {
@@ -338,10 +365,7 @@ export function getEnv(): AppEnv {
   );
 
   const remoteImageHosts = [
-    ...(trimOptional(raw.IMAGE_REMOTE_HOSTS)
-      ?.split(',')
-      .map((host) => host.trim())
-      .filter(Boolean) ?? []),
+    ...parseList(raw.IMAGE_REMOTE_HOSTS),
     ...(storagePublicBaseUrl ? [new URL(storagePublicBaseUrl).hostname] : []),
   ];
 
@@ -394,6 +418,9 @@ export function getEnv(): AppEnv {
     },
     images: {
       remoteHosts: [...new Set(remoteImageHosts)],
+    },
+    devServer: {
+      allowedOrigins: parseDevAllowedOrigins(raw.DEV_ALLOWED_ORIGINS),
     },
     storage: {
       region: trimOptional(raw.PROFILE_IMAGE_STORAGE_REGION) ?? 'auto',

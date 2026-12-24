@@ -1,7 +1,5 @@
 import net from 'node:net';
 
-const DEFAULT_BASE_URL =
-  process.env.E2E_DEFAULT_BASE_URL ?? 'http://127.0.0.1:3006';
 const LOCAL_HOSTS = new Set(['127.0.0.1', '::1', 'localhost']);
 
 function normalizeLocalHost(hostname) {
@@ -50,7 +48,13 @@ function reserveEphemeralPort(host) {
 }
 
 const explicitBaseUrl = process.env.E2E_BASE_URL;
-const baseUrl = explicitBaseUrl ?? DEFAULT_BASE_URL;
+const baseUrl = explicitBaseUrl ?? process.env.E2E_DEFAULT_BASE_URL;
+
+if (!baseUrl) {
+  console.error('Set E2E_BASE_URL or E2E_DEFAULT_BASE_URL.');
+  process.exit(1);
+}
+
 const url = new URL(baseUrl);
 
 if (!LOCAL_HOSTS.has(url.hostname)) {

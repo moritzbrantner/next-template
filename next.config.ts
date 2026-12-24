@@ -4,15 +4,6 @@ import createMDX from '@next/mdx';
 import { getEnv } from './src/config/env';
 import { normalizeRouterBasePath } from './src/runtime/base-path';
 
-const allowedDevOrigins = [
-  'http://127.0.0.1:3005',
-  'http://localhost:3005',
-  'http://127.0.0.1',
-  'http://localhost',
-  '127.0.0.1',
-  'localhost',
-] as const;
-
 const env = getEnv();
 const githubPagesBasePath = normalizeRouterBasePath(env.githubPagesBasePath);
 
@@ -152,7 +143,7 @@ const productionHeaders =
     : undefined;
 
 export const normalNextConfig: NextConfig = {
-  allowedDevOrigins: [...allowedDevOrigins],
+  allowedDevOrigins: [...env.devServer.allowedOrigins],
   transpilePackages: ['@moritzbrantner/ui'],
   images: {
     remotePatterns: remoteImagePatterns(),
@@ -161,7 +152,7 @@ export const normalNextConfig: NextConfig = {
 };
 
 export const githubPagesNextConfig: NextConfig = {
-  allowedDevOrigins: [...allowedDevOrigins],
+  allowedDevOrigins: [...env.devServer.allowedOrigins],
   transpilePackages: ['@moritzbrantner/ui'],
   assetPrefix: githubPagesBasePath === '/' ? undefined : githubPagesBasePath,
   basePath: githubPagesBasePath === '/' ? undefined : githubPagesBasePath,

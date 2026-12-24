@@ -1,72 +1,46 @@
 #!/usr/bin/env bash
 
+# Loads .env.e2e.example, the only place that defines the e2e defaults.
 load_e2e_env_defaults() {
   local app_root="$1"
   local env_file="${app_root}/.env.e2e.example"
+  local line key value
 
-  if [[ -f "$env_file" ]]; then
-    local line key value
-
-    while IFS= read -r line || [[ -n "$line" ]]; do
-      line="${line%$'\r'}"
-
-      if [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]]; then
-        continue
-      fi
-
-      line="${line#export }"
-
-      if [[ "$line" != *=* ]]; then
-        continue
-      fi
-
-      key="${line%%=*}"
-      value="${line#*=}"
-      key="${key//[[:space:]]/}"
-      value="${value#"${value%%[![:space:]]*}"}"
-      value="${value%"${value##*[![:space:]]}"}"
-
-      if [[ "$value" == \"*\" && "$value" == *\" ]]; then
-        value="${value:1:${#value}-2}"
-      elif [[ "$value" == \'*\' && "$value" == *\' ]]; then
-        value="${value:1:${#value}-2}"
-      fi
-
-      if [[ -n "$key" ]]; then
-        printf -v "$key" '%s' "$value"
-        export "$key"
-      fi
-    done < "$env_file"
+  if [[ ! -f "$env_file" ]]; then
+    echo "❌ Missing ${env_file}." >&2
+    return 1
   fi
 
-  export POSTGRES_PORT="${POSTGRES_PORT:-55433}"
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+
+    if [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]]; then
+      continue
+    fi
+
+    line="${line#export }"
+
+    if [[ "$line" != *=* ]]; then
+      continue
+    fi
+
+    key="${line%%=*}"
+    value="${line#*=}"
+    key="${key//[[:space:]]/}"
+    value="${value#"${value%%[![:space:]]*}"}"
+    value="${value%"${value##*[![:space:]]}"}"
+
+    if [[ "$value" == \"*\" && "$value" == *\" ]]; then
+      value="${value:1:${#value}-2}"
+    elif [[ "$value" == \'*\' && "$value" == *\' ]]; then
+      value="${value:1:${#value}-2}"
+    fi
+
+    if [[ -n "$key" ]]; then
+      printf -v "$key" '%s' "$value"
+      export "$key"
+    fi
+  done < "$env_file"
+
   export DB_BOOTSTRAP_TIMEOUT_SECONDS="${DB_BOOTSTRAP_TIMEOUT_SECONDS:-90}"
-  export DATABASE_URL="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:${POSTGRES_PORT}/next_template?schema=public}"
-  export AUTH_SECRET="${AUTH_SECRET:-e2e-auth-secret-0123456789abcdef}"
-  export SITE_URL="${SITE_URL:-http://127.0.0.1:3006}"
-  export AUTH_URL="${AUTH_URL:-$SITE_URL}"
-  export NEXTAUTH_URL="${NEXTAUTH_URL:-$SITE_URL}"
-  export EMAIL_PROVIDER="${EMAIL_PROVIDER:-smtp}"
-  export EMAIL_FROM="${EMAIL_FROM:-no-reply@example.com}"
-  export MAILPIT_BASE_URL="${MAILPIT_BASE_URL:-http://127.0.0.1:8025}"
-  export SMTP_HOST="${SMTP_HOST:-127.0.0.1}"
-  export SMTP_PORT="${SMTP_PORT:-1025}"
-  export SMTP_USER="${SMTP_USER:-e2e}"
-  export SMTP_PASSWORD="${SMTP_PASSWORD:-e2e}"
-  export SMTP_SECURE="${SMTP_SECURE:-false}"
-  export S3_API_PORT="${S3_API_PORT:-9000}"
-  export S3_CONSOLE_PORT="${S3_CONSOLE_PORT:-9001}"
-  export S3_ROOT_USER="${S3_ROOT_USER:-rustfsadmin}"
-  export S3_ROOT_PASSWORD="${S3_ROOT_PASSWORD:-rustfsadmin}"
-  export S3_BUCKET="${S3_BUCKET:-profile-images}"
-  export PROFILE_IMAGE_STORAGE_BUCKET="${PROFILE_IMAGE_STORAGE_BUCKET:-$S3_BUCKET}"
-  export PROFILE_IMAGE_STORAGE_REGION="${PROFILE_IMAGE_STORAGE_REGION:-us-east-1}"
-  export PROFILE_IMAGE_STORAGE_ENDPOINT="${PROFILE_IMAGE_STORAGE_ENDPOINT:-http://127.0.0.1:${S3_API_PORT}}"
-  export PROFILE_IMAGE_STORAGE_ACCESS_KEY_ID="${PROFILE_IMAGE_STORAGE_ACCESS_KEY_ID:-$S3_ROOT_USER}"
-  export PROFILE_IMAGE_STORAGE_SECRET_ACCESS_KEY="${PROFILE_IMAGE_STORAGE_SECRET_ACCESS_KEY:-$S3_ROOT_PASSWORD}"
-  export PROFILE_IMAGE_PUBLIC_BASE_URL="${PROFILE_IMAGE_PUBLIC_BASE_URL:-${PROFILE_IMAGE_STORAGE_ENDPOINT%/}/${PROFILE_IMAGE_STORAGE_BUCKET}}"
-  export PROFILE_IMAGE_STORAGE_FORCE_PATH_STYLE="${PROFILE_IMAGE_STORAGE_FORCE_PATH_STYLE:-true}"
-  export INTERNAL_CRON_SECRET="${INTERNAL_CRON_SECRET:-e2e-internal-cron-secret}"
-  export REDIS_PORT="${REDIS_PORT:-6379}"
-  export REDIS_URL="${REDIS_URL:-redis://127.0.0.1:${REDIS_PORT}}"
 }
