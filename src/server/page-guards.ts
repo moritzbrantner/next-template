@@ -1,11 +1,11 @@
 import { notFound, redirect } from 'next/navigation';
 
-import type { AppPermissionKey } from '@/lib/authorization';
-import { canAccessDataEntryWorkspace } from '@/lib/authorization';
+import type { AppPermissionKey } from '@/src/domain/authorization';
+import { canAccessDataEntryWorkspace } from '@/src/domain/authorization';
 import { type AppLocale, hasLocale, withLocalePath } from '@/i18n/routing';
-import type { AppSessionUser } from '@/src/auth';
+import type { AppSessionUser } from '@/src/auth/session';
 import type { FoundationFeatureKey } from '@/src/app-config/feature-keys';
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import { hasPermissionForRole } from '@/src/domain/authorization/service';
 import {
   isFeatureEnabledForUser,

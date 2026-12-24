@@ -1,4 +1,4 @@
-import type { AppRole } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
 import { getDb } from '@/src/db/client';
 import { siteSettings } from '@/src/db/schema';
 import {

@@ -16,7 +16,7 @@ import { MarkAllReadButton } from '@/components/notifications/mark-all-read-butt
 import { MarkNotificationReadButton } from '@/components/notifications/mark-notification-read-button';
 import { postNotificationRead } from '@/components/notifications/read-action';
 import type { NotificationFeedItem } from '@/src/domain/notifications/use-cases';
-import { useTranslations } from '@/src/i18n';
+import { useTranslations } from '@/src/i18n/client';
 
 const badgeVariants = { unread: 'default', read: 'secondary' } as const;
 

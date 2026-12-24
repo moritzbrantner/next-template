@@ -17,7 +17,7 @@ import {
   CardTitle,
 } from '@moritzbrantner/ui';
 import { parseDbSchemaDocument } from '@/src/dynamic-db/schema';
-import { useTranslations } from '@/src/i18n';
+import { useTranslations } from '@/src/i18n/client';
 
 export function DataStudioClient({
   adminPages,

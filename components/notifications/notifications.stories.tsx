@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { NotificationBell } from '@/components/notification-bell';
 import { NotificationsFeedCard } from '@/components/notifications/notifications-feed-card';
-import { I18nProvider } from '@/src/i18n';
+import { I18nProvider } from '@/src/i18n/client';
 import type { NotificationFeedItem } from '@/src/domain/notifications/use-cases';
 import { navigationBar } from '@/messages/en/navigation-bar';
 import { notificationsPage } from '@/messages/en/notifications-page';

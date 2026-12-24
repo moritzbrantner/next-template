@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 
-import type { TerminalLine } from '@/src/components/remocn/terminal-simulator';
+import type { TerminalLine } from '@/apps/showcase/components/remocn/terminal-simulator';
 
 export type RemocnPreviewVariant = 'terminal' | 'blur' | 'matrix' | 'spotlight';
 

@@ -16,7 +16,7 @@ function createApiMocks(input: {
       .mockResolvedValue({ ok: true, remaining: 10, resetAt: 0 }),
     getRateLimitKey: vi.fn().mockReturnValue('test'),
   }));
-  vi.doMock('@/src/auth.server', () => ({
+  vi.doMock('@/src/auth/session.server', () => ({
     getAuthSession: vi.fn().mockResolvedValue(input.session),
   }));
   const logger = {
@@ -85,7 +85,7 @@ afterEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
   vi.doUnmock('@/src/api/security');
-  vi.doUnmock('@/src/auth.server');
+  vi.doUnmock('@/src/auth/session.server');
   vi.doUnmock('@/src/observability/logger');
   vi.doUnmock('@/src/observability/request-context');
   vi.doUnmock('@/src/privacy/consent');

@@ -16,7 +16,7 @@ import {
 } from '@moritzbrantner/ui';
 import type { ProfileDirectoryEntry } from '@/src/domain/profile/use-cases';
 import { readProblemDetail } from '@/src/http/problem-client';
-import { useTranslations } from '@/src/i18n';
+import { useTranslations } from '@/src/i18n/client';
 import { formatProfileTag } from '@/src/profile/tags';
 
 type FriendsDirectoryProps = {

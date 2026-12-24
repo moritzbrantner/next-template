@@ -18,7 +18,7 @@ import {
 } from '@moritzbrantner/ui';
 import { LocalizedLink } from '@/i18n/server-link';
 import { withLocalePath, type AppLocale } from '@/i18n/routing';
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import { getAuthorizedAdminPageDefinitions } from '@/src/admin/pages';
 import { hasPermissionForRole } from '@/src/domain/authorization/service';
 import { createTranslator } from '@/src/i18n/messages';

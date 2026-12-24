@@ -1,4 +1,4 @@
-import { signInSession } from '@/src/auth.server';
+import { signInSession } from '@/src/auth/session.server';
 import {
   updateAccountEmailUseCase,
   type AccountError,

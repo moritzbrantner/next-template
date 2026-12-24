@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { AppRole } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
 import {
   appPageDefinitions,
   canViewAppPage,

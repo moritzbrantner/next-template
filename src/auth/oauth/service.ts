@@ -1,5 +1,5 @@
-import type { AuthProvider } from '@/src/auth';
-import { signInSession } from '@/src/auth.server';
+import type { AuthProvider } from '@/src/auth/session';
+import { signInSession } from '@/src/auth/session.server';
 import {
   clearOAuthFlowCookies,
   createOAuthStateRecord,

@@ -8,7 +8,7 @@ import {
   useRouter as useNextRouter,
 } from 'next/navigation';
 
-import { useLocale } from '@/src/i18n';
+import { useLocale } from '@/src/i18n/client';
 import {
   withLocalePath,
   stripLocaleFromPathname,

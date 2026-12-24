@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { signInSession } from '@/src/auth.server';
+import { signInSession } from '@/src/auth/session.server';
 import { updateDisplayNameUseCase } from '@/src/domain/profile/use-cases';
 import { problem, ProblemError } from '@/src/http/errors';
 import { createApiRoute } from '@/src/http/route';

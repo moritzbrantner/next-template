@@ -24,8 +24,8 @@ import {
   THEME_COOKIE_NAME,
   THEME_STORAGE_KEY,
   type Theme,
-} from '@/lib/theme';
-import type { AppSession } from '@/src/auth';
+} from '@/src/settings/theme';
+import type { AppSession } from '@/src/auth/session';
 import type { NotificationPreview } from '@/src/domain/notifications/use-cases';
 
 type NavigationHotkey = readonly [string, string];

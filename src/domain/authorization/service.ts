@@ -4,13 +4,13 @@ import type {
   AppRole,
   AppPermissionKey,
   RolePermissionAssignments,
-} from '@/lib/authorization';
+} from '@/src/domain/authorization';
 import {
   appPermissionKeys,
   defaultRolePermissionAssignments,
   hasPermission,
   normalizeRolePermissionAssignments,
-} from '@/lib/authorization';
+} from '@/src/domain/authorization';
 import { getDb } from '@/src/db/client';
 import { SITE_CONFIG_TAG } from '@/src/site-config/cache';
 import { upsertSiteSetting } from '@/src/site-config/service';

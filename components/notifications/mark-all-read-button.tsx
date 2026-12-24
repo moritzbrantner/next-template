@@ -6,7 +6,7 @@ import { useRouter } from '@/i18n/navigation';
 import { Button } from '@moritzbrantner/ui';
 import { dispatchAllNotificationsMarkedRead } from '@/components/notifications/events';
 import { readProblemDetail } from '@/src/http/problem-client';
-import { useTranslations } from '@/src/i18n';
+import { useTranslations } from '@/src/i18n/client';
 
 type MarkAllReadButtonProps = {
   disabled?: boolean;

@@ -7,7 +7,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 import { Button, Input, Label } from '@moritzbrantner/ui';
 import { SocialAuthButtons } from '@/components/auth/social-auth-buttons';
-import type { AuthProvider } from '@/src/auth';
+import type { AuthProvider } from '@/src/auth/session';
 import { readProblemDetail } from '@/src/http/problem-client';
 
 type LoginFormValues = {

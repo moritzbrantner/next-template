@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as z from 'zod';
 
-import type { AppPermissionKey } from '@/lib/authorization';
+import type { AppPermissionKey } from '@/src/domain/authorization';
 import type { FoundationFeatureKey } from '@/src/app-config/feature-keys';
-import type { AppSession } from '@/src/auth';
+import type { AppSession } from '@/src/auth/session';
 import type {
   AuditRecord,
   RateLimitInput,

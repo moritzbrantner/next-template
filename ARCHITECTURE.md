@@ -19,20 +19,32 @@ packages/
   app-pack/              Public app-pack contracts and route helpers
   app-pack-react/        Public React helpers exposed to app packs
 src/
-  admin/                 Admin page composition helpers
-  analytics/             Analytics use-cases and adapters
-  api/                   Cross-route security and API helpers
-  app-config/            App-pack contracts and manifest loading
-  auth/                  Auth and account lifecycle services
+  admin/                 Admin page metadata and overview layout
+  analytics/             Page-visit tracking and classification
+  api/                   Rate limiting and audit logging for route handlers
+  app-config/            Active app pack: loader, contracts, public routes
+  auth/                  Sessions, credentials, OAuth, passwords, account emails
+  config/                Environment variables, parsed and validated once
   content/               MDX/content indexing
-  db/                    Database schema and client
-  domain/                Business use-cases
+  db/                    Database client and schema, one file per area
+  domain/                Business rules; `use-cases.ts` is the entry of a domain
   dynamic-db/            Admin data-studio helpers
-  email/                 Outbound email delivery/templates
-  foundation/            Shared platform features exposed to app packs
+  email/                 Outbound email delivery and templates
+  foundation/features/   Which platform features are switched on, and for whom
+  http/                  Route wrapper and problem responses
+  i18n/                  Translations: `messages.ts` on the server, `client.tsx` in components
+  jobs/                  Outbox jobs and their worker
+  local-first/           Offline drafts and outbox for blog posts
   navigation/            App navigation metadata
-  observability/         Logging and health helpers
-  site-config/           Site settings, flags, announcements, analytics config
+  observability/         Logging, request context, health
+  privacy/               Consent
+  profile/               Profile images, tags and follower visibility
+  runtime/               Build target, base path, per-request document and app context
+  server/                Page guards
+  settings/              Per-browser user preferences and theme
+  site-config/           Operator settings stored in the database
+  testing/               Shared test users and test environment
+  unlighthouse/          Unlighthouse report
 ```
 
 ## Runtime boundaries
@@ -48,7 +60,7 @@ src/
 
 ## Import rules
 
-- Use canonical aliases only: `@/src/*`, `@/components/*`, `@/lib/*`, `@/i18n/*`, `@/messages/*`, `@/emails/*`, `@/scripts/*`.
+- Use canonical aliases only: `@/src/*`, `@/components/*`, `@/i18n/*`, `@/messages/*`, `@/emails/*`, `@/scripts/*`.
 - Prefer components from `@moritzbrantner/ui` for shared UI surfaces and controls. Add local components only for app-specific behavior or composition that the package does not provide.
 - Do not introduce `features/`, `stores/`, or `lib/services/` namespaces.
 - `src/domain/**` must not import app or component layer modules directly.

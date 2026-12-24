@@ -1,4 +1,4 @@
-import type { AuthProvider } from '@/src/auth';
+import type { AuthProvider } from '@/src/auth/session';
 import { Button } from '@moritzbrantner/ui';
 import type { AppLocale } from '@/i18n/routing';
 

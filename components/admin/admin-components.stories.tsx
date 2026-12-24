@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { AdminAnnouncementForm } from '@/components/admin/admin-announcement-form';
 import { AdminNotificationComposer } from '@/components/admin/admin-notification-composer';
 import { AdminOverviewGrid } from '@/components/admin/admin-overview-grid';
-import { I18nProvider } from '@/src/i18n';
+import { I18nProvider } from '@/src/i18n/client';
 import { adminPage } from '@/messages/en/admin-page';
 
 const meta = {

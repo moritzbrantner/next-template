@@ -5,7 +5,6 @@
 - `src/**`
 - `components/**`
 - `app/**`
-- `lib/**`
 - `scripts/**`
 
 Foundation owns runtime plumbing, auth/session, DB, jobs, observability, route wrappers, manifest loading, feature keys, feature guards, navigation composition, support-report triage, and reusable UI primitives.

@@ -8,7 +8,7 @@ function mockApiRouteDependencies() {
       .mockResolvedValue({ ok: true, remaining: 10, resetAt: 0 }),
     getRateLimitKey: vi.fn().mockReturnValue('test'),
   }));
-  vi.doMock('@/src/auth.server', () => ({
+  vi.doMock('@/src/auth/session.server', () => ({
     getAuthSession: vi.fn().mockResolvedValue(null),
   }));
 }
@@ -17,7 +17,7 @@ afterEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
   vi.doUnmock('@/src/api/security');
-  vi.doUnmock('@/src/auth.server');
+  vi.doUnmock('@/src/auth/session.server');
   vi.doUnmock('@/src/auth/oauth/service');
 });
 

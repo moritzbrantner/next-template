@@ -17,7 +17,7 @@ function createApiMocks() {
       .mockResolvedValue({ ok: true, remaining: 10, resetAt: 0 }),
     getRateLimitKey: vi.fn().mockReturnValue('test'),
   }));
-  vi.doMock('@/src/auth.server', () => ({
+  vi.doMock('@/src/auth/session.server', () => ({
     getAuthSession: vi.fn().mockResolvedValue(null),
   }));
   const logger = {
@@ -73,7 +73,7 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.doUnmock('@/src/foundation/features/runtime');
   vi.doUnmock('@/src/api/security');
-  vi.doUnmock('@/src/auth.server');
+  vi.doUnmock('@/src/auth/session.server');
   vi.doUnmock('@/src/observability/logger');
   vi.doUnmock('@/src/observability/request-context');
   vi.doUnmock('next/navigation');
@@ -109,7 +109,7 @@ describe('feature gating', () => {
       notFound,
       redirect: vi.fn(),
     }));
-    vi.doMock('@/src/auth.server', () => ({
+    vi.doMock('@/src/auth/session.server', () => ({
       getAuthSession: vi.fn().mockResolvedValue(null),
     }));
 
@@ -160,7 +160,7 @@ describe('feature gating', () => {
         data: { profiles: [] },
       }),
     }));
-    vi.doMock('@/src/auth.server', () => ({
+    vi.doMock('@/src/auth/session.server', () => ({
       getAuthSession: vi.fn().mockResolvedValue({ user: { id: 'user_1' } }),
     }));
 

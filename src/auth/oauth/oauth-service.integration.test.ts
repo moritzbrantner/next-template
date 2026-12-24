@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 afterEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
-  vi.doUnmock('@/src/auth.server');
+  vi.doUnmock('@/src/auth/session.server');
   vi.doUnmock('@/src/auth/oauth/cookies');
   vi.doUnmock('@/src/auth/oauth/providers');
   vi.doUnmock('@/src/auth/oauth/identity');
@@ -14,7 +14,7 @@ describe('oauth service', () => {
   it('redirects denied consent back to the localized origin page', async () => {
     const clearOAuthFlowCookies = vi.fn().mockResolvedValue(undefined);
 
-    vi.doMock('@/src/auth.server', () => ({
+    vi.doMock('@/src/auth/session.server', () => ({
       signInSession: vi.fn(),
     }));
     vi.doMock('@/src/config/env', () => ({
@@ -67,7 +67,7 @@ describe('oauth service', () => {
   it('rejects invalid callback state before token exchange', async () => {
     const exchangeCode = vi.fn();
 
-    vi.doMock('@/src/auth.server', () => ({
+    vi.doMock('@/src/auth/session.server', () => ({
       signInSession: vi.fn(),
     }));
     vi.doMock('@/src/config/env', () => ({
@@ -127,7 +127,7 @@ describe('oauth service', () => {
       .fn()
       .mockRejectedValue(new Error('Google token exchange failed.'));
 
-    vi.doMock('@/src/auth.server', () => ({
+    vi.doMock('@/src/auth/session.server', () => ({
       signInSession: vi.fn(),
     }));
     vi.doMock('@/src/config/env', () => ({
@@ -184,7 +184,7 @@ describe('oauth service', () => {
   it('boots a session and redirects successful callbacks to the localized profile page', async () => {
     const signInSession = vi.fn().mockResolvedValue(undefined);
 
-    vi.doMock('@/src/auth.server', () => ({
+    vi.doMock('@/src/auth/session.server', () => ({
       signInSession,
     }));
     vi.doMock('@/src/config/env', () => ({

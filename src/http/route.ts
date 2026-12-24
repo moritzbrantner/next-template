@@ -1,9 +1,9 @@
 import type { ZodType } from 'zod';
 
-import type { AppPermissionKey, AppRole } from '@/lib/authorization';
+import type { AppPermissionKey, AppRole } from '@/src/domain/authorization';
 import type { FoundationFeatureKey } from '@/src/app-config/feature-keys';
-import type { AppSession } from '@/src/auth';
-import { getAuthSession } from '@/src/auth.server';
+import type { AppSession } from '@/src/auth/session';
+import { getAuthSession } from '@/src/auth/session.server';
 import { hasPermissionForRole } from '@/src/domain/authorization/service';
 import {
   auditAction,

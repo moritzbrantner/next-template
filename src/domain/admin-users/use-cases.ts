@@ -1,5 +1,5 @@
-import type { AppRole } from '@/lib/authorization';
-import { isAdmin, isSuperAdmin } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
+import { isAdmin, isSuperAdmin } from '@/src/domain/authorization';
 import type { FoundationFeatureKey } from '@/src/app-config/feature-keys';
 import { getDb } from '@/src/db/client';
 import { users } from '@/src/db/schema';

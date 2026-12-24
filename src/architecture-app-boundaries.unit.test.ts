@@ -48,7 +48,7 @@ function resolveRelativeImport(filePath: string, importPath: string) {
 
 describe('architecture: app boundaries', () => {
   it('prevents foundation-owned files from importing app packs directly', () => {
-    const files = listFiles('app', 'src', 'components', 'lib', 'scripts');
+    const files = listFiles('app', 'src', 'components', 'scripts');
     const violations = files.flatMap((filePath) => {
       if (filePath === 'src/app-config/load-active-app.ts') {
         return [];

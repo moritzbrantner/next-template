@@ -1,4 +1,4 @@
-import type { AuthProvider } from '@/src/auth';
+import type { AuthProvider } from '@/src/auth/session';
 import { isOAuthErrorCode, type OAuthErrorCode } from '@/src/auth/oauth/errors';
 import { isAuthProvider } from '@/src/auth/oauth/providers';
 

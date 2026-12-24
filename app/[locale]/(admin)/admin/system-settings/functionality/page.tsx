@@ -1,7 +1,7 @@
 import { revalidatePath } from 'next/cache';
 
-import { isSuperAdmin } from '@/lib/authorization';
-import type { AppRole } from '@/lib/authorization';
+import { isSuperAdmin } from '@/src/domain/authorization';
+import type { AppRole } from '@/src/domain/authorization';
 import { AdminPageShell } from '@/components/admin/admin-page-shell';
 import {
   Badge,
@@ -12,7 +12,7 @@ import {
   Button,
 } from '@moritzbrantner/ui';
 import { LocalizedLink } from '@/i18n/server-link';
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import { getAuthorizedAdminPageDefinitions } from '@/src/admin/pages';
 import type { FoundationFeatureKey } from '@/src/app-config/feature-keys';
 import {

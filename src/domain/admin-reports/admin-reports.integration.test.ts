@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AppRole } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
 import {
   exportAdminReportUseCase,
   getAdminReportDetailUseCase,
@@ -55,7 +55,7 @@ function createApiMocks(
       .mockResolvedValue({ ok: true, remaining: 10, resetAt: 0 }),
     getRateLimitKey: vi.fn().mockReturnValue('test'),
   }));
-  vi.doMock('@/src/auth.server', () => ({
+  vi.doMock('@/src/auth/session.server', () => ({
     getAuthSession: vi.fn().mockResolvedValue(session),
   }));
   const logger = {
@@ -93,7 +93,7 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.doUnmock('@/src/foundation/features/runtime');
   vi.doUnmock('@/src/api/security');
-  vi.doUnmock('@/src/auth.server');
+  vi.doUnmock('@/src/auth/session.server');
   vi.doUnmock('@/src/observability/logger');
   vi.doUnmock('@/src/observability/request-context');
 });

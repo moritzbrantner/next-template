@@ -1,4 +1,4 @@
-import { defaultRolePermissionAssignments } from '@/lib/authorization';
+import { defaultRolePermissionAssignments } from '@/src/domain/authorization';
 import { getEnv } from '@/src/config/env';
 import type {
   FeatureFlagKey,

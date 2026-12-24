@@ -1,4 +1,4 @@
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import {
   getNotificationPreviewUseCase,
   type NotificationPreview,
