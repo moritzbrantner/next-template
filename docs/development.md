@@ -1,116 +1,69 @@
-# Development Workflow
+# Development
 
 ## Setup
 
-Install Bun `1.4.2`, then install dependencies:
+Install the latest stable Bun and Docker, then:
 
 ```bash
-bun install --frozen-lockfile
-```
-
-Create local environment files from the examples:
-
-```bash
+bun install
 cp .env.example .env
 ```
 
-At minimum, set `AUTH_SECRET`, `SITE_URL` or `AUTH_URL`, and `DATABASE_URL` for long-lived database flows. Set `INTERNAL_CRON_SECRET` when testing internal cron endpoints.
+Replace the placeholder secrets in `.env`. [`.env.example`](../.env.example) describes every variable the app reads; `src/config/env.ts` validates them at startup and names the variable that is wrong.
 
-## Daily Development
+## Run the app
 
-For the default local app with an ephemeral test database:
+`bun run dev` needs only Docker: it starts an ephemeral Postgres container on port 55434 (`DEV_DB_PORT`), applies migrations, seeds the test users, regenerates `db-schema.json` and starts Next.js.
 
-```bash
-bun run dev
-```
-
-For long-lived local services:
+To keep data between runs, use the services from `docker-compose.yml`:
 
 ```bash
-docker compose up -d postgres mailpit redis rustfs rustfs-create-bucket
+bun run services:up
 bun run db:migrate
 bun run db:schema:generate
 bun run db:seed:test-users
 bun run dev:app
 ```
 
-Redis is exposed at `redis://127.0.0.1:6379` for experiments such as
-`RATE_LIMIT_STORE=redis`.
+Run `bun run jobs:work` in another shell to process queued email, announcement, analytics pruning and retention jobs. `services:down` stops the services; `services:clean` also deletes their data.
 
-Run the background job worker separately when testing queued email,
-announcement, analytics pruning, or operational retention jobs:
+| Service      | Address                                            | Port variable                    |
+| ------------ | -------------------------------------------------- | -------------------------------- |
+| Postgres     | `127.0.0.1:55433`                                  | `POSTGRES_PORT`                  |
+| Mailpit SMTP | `127.0.0.1:1025`                                   | fixed                            |
+| Mailpit UI   | <http://127.0.0.1:8025>                            | fixed                            |
+| Redis        | `127.0.0.1:6379`, used by `RATE_LIMIT_STORE=redis` | `REDIS_PORT`                     |
+| RustFS (S3)  | `127.0.0.1:9000`, console on `9001`                | `S3_API_PORT`, `S3_CONSOLE_PORT` |
 
-```bash
-bun run jobs:work
-```
+If you change a port in `.env`, change the URL that uses it as well.
 
-## Standard Checks
+The development server accepts requests for `localhost` and `127.0.0.1`. To open it from another device, add that hostname to `DEV_ALLOWED_ORIGINS`.
 
-```bash
-bun run test
-bun run format:check
-bun run lint
-bun run build
-bun run verify
-```
+## Checks
 
-- `bun run test`: fastest meaningful test pass, currently unit tests.
-- `bun run test:storybook`: builds colocated Storybook stories and runs
-  Storybook a11y checks.
-- `bun run format:check`: non-mutating `oxfmt` check.
-- `bun run lint:format`: non-mutating `oxfmt` check.
-- `bun run lint:semantic`: ESLint checks for TypeScript, Next.js, and React
-  Hooks issues.
-- `bun run lint`: formatter check plus semantic lint.
-- `bun run build`: package build plus production Next build.
-- `bun run supply-chain`: critical dependency audit plus package publication
-  surface checks. Use `bun run supply-chain:audit:all` to review all known
-  advisories.
-- `bun run bench:unlighthouse`: builds the static export, benchmarks public
-  routes with Unlighthouse, and enforces route score budgets.
-- `bun run test:unlighthouse`: aliases the Unlighthouse benchmark gate for CI.
-- `bun run verify`: hygiene report plus the full `checks:main` confidence path.
+| Command                                                   | What it covers                                                                          |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `bun run test`                                            | Unit tests                                                                              |
+| `bun run test:integration`                                | Integration tests; no services needed                                                   |
+| `bun run test:storybook`                                  | Storybook build and accessibility checks                                                |
+| `bun run test:with-services`                              | Playwright tests, starting and stopping the services                                    |
+| `bun run lint`                                            | Format check and ESLint; `format` writes the formatting                                 |
+| `bun run typecheck`                                       | Package builds and TypeScript                                                           |
+| `bun run db:check`                                        | Migrations match the schema                                                             |
+| `bun run supply-chain`                                    | Critical advisories and package publication surface                                     |
+| `bun run packages:lint` (`:typecheck`, `:build`, `:test`) | The two workspace packages                                                              |
+| `bun run bench:unlighthouse`                              | Static export and score budgets for the public routes                                   |
+| `bun run checks:nightly`                                  | Everything that needs neither services nor a production build, except integration tests |
+| `bun run checks:beta`                                     | `checks:nightly` and integration tests                                                  |
+| `bun run checks:main`                                     | `checks:beta`, database check, production build, Unlighthouse and Playwright            |
+| `bun run verify`                                          | Repository hygiene report and `checks:main`                                             |
 
-CI tiers are also available directly. `checks:nightly` includes supply-chain
-checks before unit and Storybook tests:
+Playwright tests take their environment from `.env.example`, overridden by `.env.e2e.example`. `test:e2e:setup` and `test:e2e:teardown` run the database preparation on its own when you debug it.
 
-```bash
-bun run checks:nightly
-bun run checks:beta
-bun run checks:main
-```
+## GitHub Pages
 
-`checks:nightly` includes the Storybook build and a11y checks. `checks:main` includes Unlighthouse benchmarks, e2e setup, and Playwright tests, so expect it to be slower and to require Docker-compatible local services.
+`bun run build:gh-pages` writes the static export of the public pages. The Pages workflow also runs Unlighthouse for every locale and includes the localized `/unlighthouse` report pages.
 
-## Repo Hygiene
+## Before you commit
 
-Run the lightweight hygiene report before handing off a branch:
-
-```bash
-bun run hygiene
-```
-
-It reports dirty status, untracked files, upstream/ahead/behind state, tracked generated directories, generated directories that are present but unignored, and local-only ignore coverage.
-
-Generated and local-only paths should stay out of commits: `.next/`, `out/`, `dist/`, `packages/*/dist/`, `coverage/`, `test-results/`, `playwright-report/`, `.generated/`, `public/local-profile-images/`, `.env*`, and `*.tsbuildinfo`.
-
-## Release Notes
-
-There is no safe root release command. The repository has two local packages, `packages/app-pack` and `packages/app-pack-react`; package release expectations are documented in `docs/releasing-packages.md`.
-
-Before publishing a package, run:
-
-```bash
-bun run packages:lint
-bun run packages:typecheck
-bun run packages:build
-bun run packages:test
-```
-
-Publish only from the package directory and do not commit built `dist/` output or tarballs.
-
-## Troubleshooting
-
-- Shared runtime packages resolve from the public npm registry; no root `.npmrc` is required for them.
-- E2E commands use `.env.example` plus test overrides and compose-backed services. Use `bun run test:e2e:setup` and `bun run test:e2e:teardown` when debugging setup separately.
-- If `next-env.d.ts`, `db-schema.json`, Drizzle snapshots, or lockfiles change, confirm they came from the normal generator or package-manager command before committing.
+If `next-env.d.ts`, `db-schema.json`, Drizzle snapshots or `bun.lock` changed, make sure the change came from their generator. `bun run hygiene` reports untracked files, generated folders and the state of the branch.

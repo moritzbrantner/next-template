@@ -15,6 +15,10 @@ launch.
 - `INTERNAL_CRON_SECRET`
 - `IMAGE_REMOTE_HOSTS` for any external hosts rendered through `next/image`
 
+The secrets in `.env.example` and `docker-compose.yml` are public placeholders,
+and the app does not reject them. Generate your own `AUTH_SECRET`,
+`INTERNAL_CRON_SECRET` and storage credentials.
+
 ## SMTP
 
 Use `EMAIL_PROVIDER=smtp` for production email delivery.
@@ -41,7 +45,8 @@ Profile images require these values together:
 
 Set `PROFILE_IMAGE_STORAGE_REGION`, `PROFILE_IMAGE_STORAGE_ENDPOINT`, and
 `PROFILE_IMAGE_STORAGE_FORCE_PATH_STYLE` when your storage provider requires
-them. Add the public image host to `IMAGE_REMOTE_HOSTS`.
+them. The host of `PROFILE_IMAGE_PUBLIC_BASE_URL` is allowed for `next/image`
+automatically.
 
 ## Database Migrations
 
