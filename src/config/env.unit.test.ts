@@ -5,6 +5,7 @@ import { getEnv, resetEnvForTests } from '@/src/config/env';
 const originalEnv = { ...process.env };
 const appEnvKeys = [
   'ADMIN_REPAIR_MODE_ENABLED',
+  'DEV_ALLOWED_ORIGINS',
   'ANALYTICS_ENABLED',
   'AUTH_SECRET',
   'AUTH_URL',
@@ -277,5 +278,27 @@ describe('env parsing', () => {
     expect(getEnv().security.cspReportUri).toBe(
       'https://reports.example.com/csp',
     );
+  });
+
+  it('allows 127.0.0.1 and the configured hosts to load the dev server', () => {
+    Object.assign(process.env, {
+      DATABASE_URL: 'postgres://example',
+      DEV_ALLOWED_ORIGINS: '192.168.1.20, *.dev.example.com',
+    });
+
+    expect(getEnv().devServer.allowedOrigins).toEqual([
+      '127.0.0.1',
+      '192.168.1.20',
+      '*.dev.example.com',
+    ]);
+  });
+
+  it('rejects dev origins that Next.js would never match', () => {
+    Object.assign(process.env, {
+      DATABASE_URL: 'postgres://example',
+      DEV_ALLOWED_ORIGINS: 'http://192.168.1.20:3000',
+    });
+
+    expect(() => getEnv()).toThrowError(/DEV_ALLOWED_ORIGINS/);
   });
 });

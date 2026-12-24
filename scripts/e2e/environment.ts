@@ -7,17 +7,6 @@ import {
   getComposePostgresPort,
 } from '@/src/testing/environment';
 
-const DEFAULT_E2E_BASE_URL = 'http://127.0.0.1:3006';
-const DEFAULT_MAILPIT_BASE_URL = 'http://127.0.0.1:8025';
-const DEFAULT_SMTP_HOST = '127.0.0.1';
-const DEFAULT_SMTP_PORT = '1025';
-const DEFAULT_S3_HOST = '127.0.0.1';
-const DEFAULT_S3_API_PORT = '9000';
-const DEFAULT_S3_CONSOLE_PORT = '9001';
-const DEFAULT_S3_ROOT_USER = 'rustfsadmin';
-const DEFAULT_S3_ROOT_PASSWORD = 'rustfsadmin';
-const DEFAULT_PROFILE_IMAGE_STORAGE_BUCKET = 'profile-images';
-const DEFAULT_PROFILE_IMAGE_STORAGE_REGION = 'us-east-1';
 const PROJECT_PROFILE_IMAGE_STORAGE_PLACEHOLDERS: Record<string, string> = {
   PROFILE_IMAGE_STORAGE_ENDPOINT: 'https://example.r2.cloudflarestorage.com',
   PROFILE_IMAGE_STORAGE_ACCESS_KEY_ID: 'replace-me',
@@ -109,19 +98,25 @@ function loadProjectEnvironment() {
   return cachedProjectEnvironment;
 }
 
+function requireValue(key: string, value: string | undefined) {
+  if (value === undefined) {
+    throw new Error(`${key} is missing in .env.e2e.example.`);
+  }
+
+  return value;
+}
+
 function getEnvironmentValue(
   key: string,
   exampleEnvironment: Record<string, string>,
-  fallback?: string,
 ) {
-  return process.env[key] ?? exampleEnvironment[key] ?? fallback;
+  return requireValue(key, process.env[key] ?? exampleEnvironment[key]);
 }
 
 function getE2EEnvironmentValue(
   key: string,
   e2eExampleEnvironment: Record<string, string>,
   exampleEnvironment: Record<string, string>,
-  fallback?: string,
 ) {
   const processValue = process.env[key];
   const projectEnvironmentValue = loadProjectEnvironment()[key];
@@ -138,11 +133,9 @@ function getE2EEnvironmentValue(
     return processValue;
   }
 
-  return (
-    e2eExampleEnvironment[key] ??
-    processValue ??
-    exampleEnvironment[key] ??
-    fallback
+  return requireValue(
+    key,
+    e2eExampleEnvironment[key] ?? processValue ?? exampleEnvironment[key],
   );
 }
 
@@ -197,52 +190,16 @@ function hasProjectProfileImageStoragePlaceholderSignal() {
 }
 
 export function getE2EBaseURL() {
-  return process.env.E2E_BASE_URL ?? DEFAULT_E2E_BASE_URL;
+  return getEnvironmentValue('E2E_BASE_URL', {
+    E2E_BASE_URL: loadExampleEnvironment('.env.e2e.example').SITE_URL,
+  });
 }
 
 export function createE2EEnvironment(baseURL = getE2EBaseURL()) {
   const exampleEnvironment = loadExampleEnvironment('.env.example');
   const e2eExampleEnvironment = loadExampleEnvironment('.env.e2e.example');
-  const s3ApiPort = getE2EEnvironmentValue(
-    'S3_API_PORT',
-    e2eExampleEnvironment,
-    exampleEnvironment,
-    DEFAULT_S3_API_PORT,
-  );
-  const storageBucket = getEnvironmentValue(
-    'S3_BUCKET',
-    e2eExampleEnvironment,
-    getE2EEnvironmentValue(
-      'PROFILE_IMAGE_STORAGE_BUCKET',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      DEFAULT_PROFILE_IMAGE_STORAGE_BUCKET,
-    ),
-  );
-  const storageEndpoint = getE2EEnvironmentValue(
-    'PROFILE_IMAGE_STORAGE_ENDPOINT',
-    e2eExampleEnvironment,
-    exampleEnvironment,
-    `http://${DEFAULT_S3_HOST}:${s3ApiPort}`,
-  );
-  const storagePublicBaseUrl = getE2EEnvironmentValue(
-    'PROFILE_IMAGE_PUBLIC_BASE_URL',
-    e2eExampleEnvironment,
-    exampleEnvironment,
-    `${storageEndpoint.replace(/\/$/u, '')}/${storageBucket}`,
-  );
-  const s3RootUser = getE2EEnvironmentValue(
-    'S3_ROOT_USER',
-    e2eExampleEnvironment,
-    exampleEnvironment,
-    DEFAULT_S3_ROOT_USER,
-  );
-  const s3RootPassword = getE2EEnvironmentValue(
-    'S3_ROOT_PASSWORD',
-    e2eExampleEnvironment,
-    exampleEnvironment,
-    DEFAULT_S3_ROOT_PASSWORD,
-  );
+  const e2eValue = (key: string) =>
+    getE2EEnvironmentValue(key, e2eExampleEnvironment, exampleEnvironment);
 
   return {
     ...exampleEnvironment,
@@ -254,96 +211,32 @@ export function createE2EEnvironment(baseURL = getE2EBaseURL()) {
     AUTH_URL: baseURL,
     NEXTAUTH_URL: baseURL,
     EMAIL_PROVIDER: 'smtp',
-    EMAIL_FROM: getE2EEnvironmentValue(
-      'EMAIL_FROM',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      'no-reply@example.com',
-    ),
-    MAILPIT_BASE_URL: getE2EEnvironmentValue(
-      'MAILPIT_BASE_URL',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      DEFAULT_MAILPIT_BASE_URL,
-    ),
-    SMTP_HOST: getE2EEnvironmentValue(
-      'SMTP_HOST',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      DEFAULT_SMTP_HOST,
-    ),
-    SMTP_PORT: getE2EEnvironmentValue(
-      'SMTP_PORT',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      DEFAULT_SMTP_PORT,
-    ),
-    SMTP_USER: getE2EEnvironmentValue(
-      'SMTP_USER',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      'e2e',
-    ),
-    SMTP_PASSWORD: getE2EEnvironmentValue(
-      'SMTP_PASSWORD',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      'e2e',
-    ),
-    SMTP_SECURE: getE2EEnvironmentValue(
-      'SMTP_SECURE',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      'false',
-    ),
-    INTERNAL_CRON_SECRET: getE2EEnvironmentValue(
-      'INTERNAL_CRON_SECRET',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      'e2e-internal-cron-secret',
-    ),
-    POSTGRES_PORT: process.env.POSTGRES_PORT ?? getComposePostgresPort(),
-    S3_API_PORT: s3ApiPort,
-    S3_CONSOLE_PORT: getE2EEnvironmentValue(
-      'S3_CONSOLE_PORT',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      DEFAULT_S3_CONSOLE_PORT,
-    ),
-    S3_ROOT_USER: s3RootUser,
-    S3_ROOT_PASSWORD: s3RootPassword,
-    S3_BUCKET: storageBucket,
-    PROFILE_IMAGE_STORAGE_BUCKET: getE2EEnvironmentValue(
-      'PROFILE_IMAGE_STORAGE_BUCKET',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      storageBucket,
-    ),
-    PROFILE_IMAGE_STORAGE_REGION: getE2EEnvironmentValue(
-      'PROFILE_IMAGE_STORAGE_REGION',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      DEFAULT_PROFILE_IMAGE_STORAGE_REGION,
-    ),
-    PROFILE_IMAGE_STORAGE_ENDPOINT: storageEndpoint,
-    PROFILE_IMAGE_STORAGE_ACCESS_KEY_ID: getE2EEnvironmentValue(
+    EMAIL_FROM: e2eValue('EMAIL_FROM'),
+    MAILPIT_BASE_URL: e2eValue('MAILPIT_BASE_URL'),
+    SMTP_HOST: e2eValue('SMTP_HOST'),
+    SMTP_PORT: e2eValue('SMTP_PORT'),
+    SMTP_USER: e2eValue('SMTP_USER'),
+    SMTP_PASSWORD: e2eValue('SMTP_PASSWORD'),
+    SMTP_SECURE: e2eValue('SMTP_SECURE'),
+    INTERNAL_CRON_SECRET: e2eValue('INTERNAL_CRON_SECRET'),
+    POSTGRES_PORT: getComposePostgresPort(),
+    S3_API_PORT: e2eValue('S3_API_PORT'),
+    S3_CONSOLE_PORT: e2eValue('S3_CONSOLE_PORT'),
+    S3_ROOT_USER: e2eValue('S3_ROOT_USER'),
+    S3_ROOT_PASSWORD: e2eValue('S3_ROOT_PASSWORD'),
+    S3_BUCKET: getEnvironmentValue('S3_BUCKET', e2eExampleEnvironment),
+    PROFILE_IMAGE_STORAGE_BUCKET: e2eValue('PROFILE_IMAGE_STORAGE_BUCKET'),
+    PROFILE_IMAGE_STORAGE_REGION: e2eValue('PROFILE_IMAGE_STORAGE_REGION'),
+    PROFILE_IMAGE_STORAGE_ENDPOINT: e2eValue('PROFILE_IMAGE_STORAGE_ENDPOINT'),
+    PROFILE_IMAGE_STORAGE_ACCESS_KEY_ID: e2eValue(
       'PROFILE_IMAGE_STORAGE_ACCESS_KEY_ID',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      s3RootUser,
     ),
-    PROFILE_IMAGE_STORAGE_SECRET_ACCESS_KEY: getE2EEnvironmentValue(
+    PROFILE_IMAGE_STORAGE_SECRET_ACCESS_KEY: e2eValue(
       'PROFILE_IMAGE_STORAGE_SECRET_ACCESS_KEY',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      s3RootPassword,
     ),
-    PROFILE_IMAGE_PUBLIC_BASE_URL: storagePublicBaseUrl,
-    PROFILE_IMAGE_STORAGE_FORCE_PATH_STYLE: getE2EEnvironmentValue(
+    PROFILE_IMAGE_PUBLIC_BASE_URL: e2eValue('PROFILE_IMAGE_PUBLIC_BASE_URL'),
+    PROFILE_IMAGE_STORAGE_FORCE_PATH_STYLE: e2eValue(
       'PROFILE_IMAGE_STORAGE_FORCE_PATH_STYLE',
-      e2eExampleEnvironment,
-      exampleEnvironment,
-      'true',
     ),
   };
 }

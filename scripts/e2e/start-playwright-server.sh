@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PORT="${1:-3006}"
+PORT="${1:?usage: start-playwright-server.sh <port>}"
 BUN_BINARY="${BUN_BINARY:-bun}"
 
 "$BUN_BINARY" run build
