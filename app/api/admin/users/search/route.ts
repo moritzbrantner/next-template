@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { searchAdminUsersUseCase } from '@/src/domain/notifications/use-cases';
+import { searchAdminUsersUseCase } from '@/src/domain/admin-users/directory';
 import { createApiRoute } from '@/src/http/route';
 
 const searchQuerySchema = z.object({

@@ -10,7 +10,7 @@ import {
 } from '@moritzbrantner/ui';
 import { getAuthorizedAdminPageDefinitions } from '@/src/admin/pages';
 import { hasPermissionForRole } from '@/src/domain/authorization/service';
-import { getAdminUsersPageDataUseCase } from '@/src/domain/notifications/use-cases';
+import { getAdminUsersPageDataUseCase } from '@/src/domain/admin-users/directory';
 import { createTranslator } from '@/src/i18n/messages';
 import {
   notFoundUnlessFeatureEnabled,

@@ -1,42 +1,14 @@
-import type { AppRole } from '@/lib/authorization';
 import { and, asc, count, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 
+import type { AppRole } from '@/lib/authorization';
 import { getDb } from '@/src/db/client';
 import { notifications, pageVisits, userFollows, users } from '@/src/db/schema';
-import {
-  failure,
-  success,
-  type ServiceResult,
-} from '@/src/domain/shared/result';
 import { buildProfileImageUrl } from '@/src/profile/object-storage';
+import type { NotificationFeedItem } from '@/src/domain/notifications/contracts';
+import { mapNotificationFeedItem } from '@/src/domain/notifications/feed-item';
+import { toIsoString, toRequiredIsoString } from '@/src/domain/shared/iso-date';
 
-export type NotificationStatus = 'unread' | 'read';
-export type NotificationAudience = 'user' | 'role' | 'all';
-export type NotificationRoleTarget = AppRole | 'ALL';
 export type AdminUserStatus = 'active' | 'pending' | 'suspended' | 'disabled';
-
-export type NotificationFeedItem = {
-  id: string;
-  title: string;
-  body: string;
-  href: string | null;
-  status: NotificationStatus;
-  createdAt: string;
-};
-
-export type NotificationPreview = {
-  unreadCount: number;
-  items: NotificationFeedItem[];
-};
-
-export type NotificationsPageData = NotificationPreview & {
-  totalCount: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  hasPreviousPage: boolean;
-  hasNextPage: boolean;
-};
 
 export type AdminUsersPageData = {
   metrics: {
@@ -92,20 +64,6 @@ export type AdminUserDetail = {
   recentNotifications: NotificationFeedItem[];
 };
 
-export type SendAdminNotificationInput = {
-  audience: NotificationAudience;
-  targetUserId?: string;
-  targetRole?: NotificationRoleTarget;
-  title: string;
-  body: string;
-  href?: string;
-};
-
-export type NotificationError = {
-  code: 'VALIDATION_ERROR' | 'NOT_FOUND';
-  message: string;
-};
-
 type UserRecord = {
   id: string;
   email: string | null;
@@ -146,26 +104,6 @@ function resolveUserStatus(
   }
 
   return 'active';
-}
-
-function toIsoString(value: Date | string | null | undefined) {
-  if (!value) {
-    return null;
-  }
-
-  const date = value instanceof Date ? value : new Date(value);
-
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
-}
-
-function toRequiredIsoString(value: Date | string) {
-  const isoString = toIsoString(value);
-
-  if (!isoString) {
-    throw new Error('Expected valid date value.');
-  }
-
-  return isoString;
 }
 
 async function getLatestVisitMap(userIds: string[]) {
@@ -230,160 +168,6 @@ async function getNotificationCountMap(userIds: string[]) {
   }
 
   return counts;
-}
-
-function mapNotificationFeedItem(item: {
-  id: string;
-  title: string;
-  body: string;
-  href: string | null;
-  status: NotificationStatus;
-  createdAt: Date;
-}): NotificationFeedItem {
-  return {
-    id: item.id,
-    title: item.title,
-    body: item.body,
-    href: item.href,
-    status: item.status,
-    createdAt: toRequiredIsoString(item.createdAt),
-  };
-}
-
-export async function getNotificationPreviewUseCase(
-  userId: string,
-  limit = 3,
-): Promise<NotificationPreview> {
-  const [items, unreadCountResult] = await Promise.all([
-    getDb().query.notifications.findMany({
-      where: (table, { eq: innerEq }) => innerEq(table.userId, userId),
-      orderBy: (table, { desc: innerDesc }) => [innerDesc(table.createdAt)],
-      limit,
-    }),
-    getDb()
-      .select({ value: count() })
-      .from(notifications)
-      .where(
-        and(
-          eq(notifications.userId, userId),
-          eq(notifications.status, 'unread'),
-        ),
-      ),
-  ]);
-
-  return {
-    unreadCount: unreadCountResult[0]?.value ?? 0,
-    items: items.map(mapNotificationFeedItem),
-  };
-}
-
-export async function getNotificationsPageDataUseCase(
-  userId: string,
-  options: { page?: number; pageSize?: number } = {},
-): Promise<NotificationsPageData> {
-  const pageSize = Math.min(
-    Math.max(Math.trunc(options.pageSize ?? 20), 1),
-    100,
-  );
-  const requestedPage = Math.max(Math.trunc(options.page ?? 1), 1);
-
-  const [totalCountResult, unreadCountResult] = await Promise.all([
-    getDb()
-      .select({ value: count() })
-      .from(notifications)
-      .where(eq(notifications.userId, userId)),
-    getDb()
-      .select({ value: count() })
-      .from(notifications)
-      .where(
-        and(
-          eq(notifications.userId, userId),
-          eq(notifications.status, 'unread'),
-        ),
-      ),
-  ]);
-
-  const totalCount = totalCountResult[0]?.value ?? 0;
-  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-  const page = Math.min(requestedPage, totalPages);
-  const items =
-    totalCount > 0
-      ? await getDb().query.notifications.findMany({
-          where: (table, { eq: innerEq }) => innerEq(table.userId, userId),
-          orderBy: (table, { desc: innerDesc }) => [innerDesc(table.createdAt)],
-          limit: pageSize,
-          offset: (page - 1) * pageSize,
-        })
-      : [];
-
-  return {
-    unreadCount: unreadCountResult[0]?.value ?? 0,
-    items: items.map(mapNotificationFeedItem),
-    totalCount,
-    page,
-    pageSize,
-    totalPages,
-    hasPreviousPage: page > 1,
-    hasNextPage: page < totalPages,
-  };
-}
-
-export async function markAllNotificationsReadUseCase(userId: string) {
-  await getDb()
-    .update(notifications)
-    .set({
-      status: 'read',
-      readAt: new Date(),
-    })
-    .where(
-      and(eq(notifications.userId, userId), eq(notifications.status, 'unread')),
-    );
-
-  return success({ updated: true });
-}
-
-export async function markNotificationReadUseCase(
-  userId: string,
-  notificationId: string,
-): Promise<ServiceResult<{ updated: boolean }, NotificationError>> {
-  const updatedNotifications = await getDb()
-    .update(notifications)
-    .set({
-      status: 'read',
-      readAt: new Date(),
-    })
-    .where(
-      and(
-        eq(notifications.id, notificationId),
-        eq(notifications.userId, userId),
-        eq(notifications.status, 'unread'),
-      ),
-    )
-    .returning({ id: notifications.id });
-
-  if (updatedNotifications.length > 0) {
-    return success({ updated: true });
-  }
-
-  const existingNotification = await getDb().query.notifications.findFirst({
-    where: (table, { and: innerAnd, eq: innerEq }) =>
-      innerAnd(
-        innerEq(table.id, notificationId),
-        innerEq(table.userId, userId),
-      ),
-    columns: {
-      id: true,
-    },
-  });
-
-  if (!existingNotification) {
-    return failure({
-      code: 'NOT_FOUND',
-      message: 'Notification not found.',
-    });
-  }
-
-  return success({ updated: false });
 }
 
 export async function getAdminUsersPageDataUseCase(): Promise<AdminUsersPageData> {
@@ -578,140 +362,4 @@ export async function getAdminUserDetailUseCase(
     })),
     recentNotifications: recentNotifications.map(mapNotificationFeedItem),
   };
-}
-
-async function resolveTargetUserIds(
-  input: SendAdminNotificationInput,
-): Promise<string[]> {
-  if (input.audience === 'user') {
-    if (!input.targetUserId) {
-      return [];
-    }
-
-    const targetUserId = input.targetUserId;
-    const user = await getDb().query.users.findFirst({
-      where: (table, { eq: innerEq }) => innerEq(table.id, targetUserId),
-    });
-
-    return user ? [user.id] : [];
-  }
-
-  if (input.audience === 'role') {
-    if (!input.targetRole || input.targetRole === 'ALL') {
-      return [];
-    }
-
-    const targetRole = input.targetRole;
-    const roleRecipients = await getDb().query.users.findMany({
-      where: (table, { eq: innerEq }) => innerEq(table.role, targetRole),
-      columns: { id: true },
-    });
-
-    return roleRecipients.map((user) => user.id);
-  }
-
-  const allRecipients = await getDb().query.users.findMany({
-    columns: { id: true },
-  });
-
-  return allRecipients.map((user) => user.id);
-}
-
-function validateNotificationInput(
-  input: SendAdminNotificationInput,
-): NotificationError | null {
-  const title = input.title.trim();
-  const body = input.body.trim();
-  const href = input.href?.trim();
-
-  if (title.length < 3 || title.length > 120) {
-    return {
-      code: 'VALIDATION_ERROR',
-      message: 'Notification titles must be between 3 and 120 characters.',
-    };
-  }
-
-  if (body.length < 5 || body.length > 500) {
-    return {
-      code: 'VALIDATION_ERROR',
-      message: 'Notification messages must be between 5 and 500 characters.',
-    };
-  }
-
-  if (href && !href.startsWith('/')) {
-    return {
-      code: 'VALIDATION_ERROR',
-      message: 'Notification links must start with "/".',
-    };
-  }
-
-  if (input.audience === 'user' && !input.targetUserId) {
-    return {
-      code: 'VALIDATION_ERROR',
-      message: 'Choose a user to notify.',
-    };
-  }
-
-  if (
-    input.audience === 'role' &&
-    (!input.targetRole || input.targetRole === 'ALL')
-  ) {
-    return {
-      code: 'VALIDATION_ERROR',
-      message: 'Choose a role group to notify.',
-    };
-  }
-
-  return null;
-}
-
-export async function sendAdminNotificationUseCase(
-  actorUserId: string,
-  input: SendAdminNotificationInput,
-): Promise<ServiceResult<{ recipientCount: number }, NotificationError>> {
-  const validationError = validateNotificationInput(input);
-
-  if (validationError) {
-    return failure(validationError);
-  }
-
-  const targetUserIds = [...new Set(await resolveTargetUserIds(input))];
-
-  if (targetUserIds.length === 0) {
-    return failure({
-      code: 'NOT_FOUND',
-      message: 'No matching recipients were found.',
-    });
-  }
-
-  const now = new Date();
-  const title = input.title.trim();
-  const body = input.body.trim();
-  const href = input.href?.trim() || null;
-  const audienceValue =
-    input.audience === 'user'
-      ? (input.targetUserId ?? null)
-      : input.audience === 'role'
-        ? (input.targetRole ?? null)
-        : 'ALL';
-
-  await getDb()
-    .insert(notifications)
-    .values(
-      targetUserIds.map((userId) => ({
-        id: crypto.randomUUID(),
-        userId,
-        actorId: actorUserId,
-        title,
-        body,
-        href,
-        audience: input.audience,
-        audienceValue,
-        createdAt: now,
-      })),
-    );
-
-  return success({
-    recipientCount: targetUserIds.length,
-  });
 }
