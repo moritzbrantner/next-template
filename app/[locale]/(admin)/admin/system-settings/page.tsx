@@ -10,11 +10,14 @@ import {
   CardTitle,
   Button,
 } from '@moritzbrantner/ui';
-import type { AppRole } from '@/lib/authorization';
-import { isSuperAdmin } from '@/lib/authorization';
-import { appPermissionKeys, appPermissionMetadata } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
+import { isSuperAdmin } from '@/src/domain/authorization';
+import {
+  appPermissionKeys,
+  appPermissionMetadata,
+} from '@/src/domain/authorization';
 import { LocalizedLink } from '@/i18n/server-link';
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import { getAuthorizedAdminPageDefinitions } from '@/src/admin/pages';
 import {
   adminReportWindows,

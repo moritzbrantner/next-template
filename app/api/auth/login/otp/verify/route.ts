@@ -6,7 +6,7 @@ import {
   registerCredentialAttemptFailure,
 } from '@/src/auth/credential-security';
 import { verifyLoginOneTimePassword } from '@/src/auth/account-lifecycle';
-import { signInSession } from '@/src/auth.server';
+import { signInSession } from '@/src/auth/session.server';
 import { problem, ProblemError } from '@/src/http/errors';
 import { createApiRoute } from '@/src/http/route';
 import * as z from 'zod';

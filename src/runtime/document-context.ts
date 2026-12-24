@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 
-import { parseThemeFromCookieHeader, type Theme } from '@/lib/theme';
+import { parseThemeFromCookieHeader, type Theme } from '@/src/settings/theme';
 import {
   defaultAppSettings,
   parseAppSettingsFromCookieHeader,

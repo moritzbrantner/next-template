@@ -7,7 +7,7 @@ import {
   loginWithCredentials,
   logoutFromProfileMenu,
 } from '@/scripts/e2e/helpers';
-import type { AppRole } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
 import type { FoundationFeatureKey } from '@/src/app-config/feature-keys';
 import { getDb } from '@/src/db/client';
 import { siteSettings, userFollows } from '@/src/db/schema';

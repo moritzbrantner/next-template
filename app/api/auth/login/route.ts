@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 import { authorizeCredentialsDetailed } from '@/src/auth/credentials';
-import { signInSession } from '@/src/auth.server';
+import { signInSession } from '@/src/auth/session.server';
 import { problem, ProblemError } from '@/src/http/errors';
 import { createApiRoute } from '@/src/http/route';
 

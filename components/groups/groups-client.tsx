@@ -21,7 +21,7 @@ import type {
   GroupSummary,
 } from '@/src/domain/groups/use-cases';
 import { readProblemDetail } from '@/src/http/problem-client';
-import { useTranslations } from '@/src/i18n';
+import { useTranslations } from '@/src/i18n/client';
 
 type GroupsClientProps = {
   initialGroups: GroupSummary[];

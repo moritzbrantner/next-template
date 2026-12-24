@@ -1,5 +1,5 @@
-import type { AppRole } from '@/lib/authorization';
-import { verifyPassword } from '@/lib/password';
+import type { AppRole } from '@/src/domain/authorization';
+import { verifyPassword } from '@/src/auth/password';
 import {
   buildCredentialThrottleKey,
   clearCredentialAttemptFailures,

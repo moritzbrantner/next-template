@@ -1,4 +1,8 @@
-import { isAdmin, isSuperAdmin, type AppRole } from '@/lib/authorization';
+import {
+  isAdmin,
+  isSuperAdmin,
+  type AppRole,
+} from '@/src/domain/authorization';
 import {
   failure,
   success,

@@ -1,4 +1,4 @@
-import { signOutSession } from '@/src/auth.server';
+import { signOutSession } from '@/src/auth/session.server';
 import {
   deleteAccountUseCase,
   type AccountError,

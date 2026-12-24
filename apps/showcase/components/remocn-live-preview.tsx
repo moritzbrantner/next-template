@@ -3,10 +3,10 @@
 import { Player } from '@remotion/player';
 
 import type { RemocnPlayerPreviewProps } from '@/apps/showcase/components/remocn-player-preview';
-import { BlurReveal } from '@/src/components/remocn/blur-reveal';
-import { MatrixDecode } from '@/src/components/remocn/matrix-decode';
-import { SpotlightCard } from '@/src/components/remocn/spotlight-card';
-import { TerminalSimulator } from '@/src/components/remocn/terminal-simulator';
+import { BlurReveal } from '@/apps/showcase/components/remocn/blur-reveal';
+import { MatrixDecode } from '@/apps/showcase/components/remocn/matrix-decode';
+import { SpotlightCard } from '@/apps/showcase/components/remocn/spotlight-card';
+import { TerminalSimulator } from '@/apps/showcase/components/remocn/terminal-simulator';
 
 const playerBaseProps = {
   fps: 30,

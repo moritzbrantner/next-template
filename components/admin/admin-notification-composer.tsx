@@ -8,11 +8,11 @@ import {
   type FormEvent,
 } from 'react';
 
-import type { AppRole } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
 import { Button, Input, Label, Textarea } from '@moritzbrantner/ui';
 import type { AdminUserSearchResult } from '@/src/domain/admin-users/directory';
 import { readProblemDetail } from '@/src/http/problem-client';
-import { useTranslations } from '@/src/i18n';
+import { useTranslations } from '@/src/i18n/client';
 
 type NotificationAudience = 'user' | 'role' | 'all';
 

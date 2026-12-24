@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 
-import { isAdmin } from '@/lib/authorization';
+import { isAdmin } from '@/src/domain/authorization';
 import { AdminPageShell } from '@/components/admin/admin-page-shell';
 import {
   Badge,
@@ -12,7 +12,7 @@ import {
   Button,
 } from '@moritzbrantner/ui';
 import { LocalizedLink } from '@/i18n/server-link';
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import { getAuthorizedAdminPageDefinitions } from '@/src/admin/pages';
 import type { FoundationFeatureKey } from '@/src/app-config/feature-keys';
 import { updateAdminUserFeatureAccessUseCase } from '@/src/domain/admin-users/use-cases';

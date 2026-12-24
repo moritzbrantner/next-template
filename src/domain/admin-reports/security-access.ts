@@ -1,4 +1,4 @@
-import type { AppRole } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
 import type { AdminReportBreakdown, AdminReportDetail } from './contracts';
 import {
   buildDailySeries,

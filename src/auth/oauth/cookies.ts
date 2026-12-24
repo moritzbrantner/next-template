@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { cookies } from 'next/headers';
 
-import type { AuthProvider } from '@/src/auth';
+import type { AuthProvider } from '@/src/auth/session';
 import { getEnv } from '@/src/config/env';
 import type { AppLocale } from '@/i18n/routing';
 

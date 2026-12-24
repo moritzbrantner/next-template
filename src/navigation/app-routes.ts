@@ -3,7 +3,7 @@ import {
   type AppRole,
   canReadOwnNotifications,
   isAdmin,
-} from '@/lib/authorization';
+} from '@/src/domain/authorization';
 import type { AppHotkey } from '@/src/app-config/contracts';
 import {
   type FoundationFeatureKey,

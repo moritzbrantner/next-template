@@ -16,7 +16,6 @@
       "@/app/*": ["./app/*"],
       "@/components/*": ["./components/*"],
       "@/src/*": ["./src/*"],
-      "@/lib/*": ["./lib/*"],
       "@/i18n/*": ["./i18n/*"],
       "@/scripts/*": ["./scripts/*"],
       "@/messages/*": ["./messages/*"],

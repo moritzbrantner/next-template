@@ -2,8 +2,8 @@ import { createHmac, randomInt } from 'node:crypto';
 
 import { eq, like } from 'drizzle-orm';
 
-import { hashPassword } from '@/lib/password';
-import type { AppRole } from '@/lib/authorization';
+import { hashPassword } from '@/src/auth/password';
+import type { AppRole } from '@/src/domain/authorization';
 import {
   withLocalePath,
   type AppLocale,

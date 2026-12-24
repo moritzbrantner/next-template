@@ -9,7 +9,7 @@ import { NavigationAnalyticsTracker } from '@/components/navigation-analytics-tr
 import { SiteAnnouncementBanner } from '@/components/site-announcement-banner';
 import { SiteAnnouncementStack } from '@/components/site-announcement-stack';
 import { type AppLocale, withLocalePath } from '@/i18n/routing';
-import type { AppSession } from '@/src/auth';
+import type { AppSession } from '@/src/auth/session';
 import { getPermissionSetForRole } from '@/src/domain/authorization/service';
 import type { NotificationPreview } from '@/src/domain/notifications/use-cases';
 import { getFoundationFeatureAvailabilityMap } from '@/src/foundation/features/access';
@@ -21,7 +21,7 @@ import {
 import { buildNavigationCategories } from '@/src/navigation/navigation-categories';
 import { buildNavigationSearchText } from '@/src/navigation/search-index';
 import { buildPublicProfilePath } from '@/src/profile/tags';
-import { loadAppContext } from '@/src/runtime.functions';
+import { loadAppContext } from '@/src/runtime/app-context';
 
 type LocaleShellProps = {
   children: ReactNode;

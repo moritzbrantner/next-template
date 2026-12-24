@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 import { cookies } from 'next/headers';
 
-import type { AppSession, AppSessionUser } from '@/src/auth';
+import type { AppSession, AppSessionUser } from '@/src/auth/session';
 import { getEnv } from '@/src/config/env';
 import { buildProfileImageUrl } from '@/src/profile/object-storage';
 

@@ -1,4 +1,4 @@
-import type { AuthProvider } from '@/src/auth';
+import type { AuthProvider } from '@/src/auth/session';
 
 export type NormalizedOAuthProfile = {
   provider: AuthProvider;

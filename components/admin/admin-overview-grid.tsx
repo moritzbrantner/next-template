@@ -21,7 +21,7 @@ import {
   serializeAdminOverviewLayout,
   type AdminOverviewLayoutEntry,
 } from '@/src/admin/overview-layout';
-import { useTranslations } from '@/src/i18n';
+import { useTranslations } from '@/src/i18n/client';
 
 type AdminOverviewWorkspace = {
   key: string;

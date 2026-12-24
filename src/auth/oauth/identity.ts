@@ -1,4 +1,4 @@
-import type { AppRole } from '@/lib/authorization';
+import type { AppRole } from '@/src/domain/authorization';
 import { getDb } from '@/src/db/client';
 import { accounts, users } from '@/src/db/schema';
 import { getInitialProfileTagCandidates } from '@/src/profile/tags';

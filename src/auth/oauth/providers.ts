@@ -1,5 +1,5 @@
-import type { AuthProvider } from '@/src/auth';
-import { authProviders } from '@/src/auth';
+import type { AuthProvider } from '@/src/auth/session';
+import { authProviders } from '@/src/auth/session';
 import { getEnv } from '@/src/config/env';
 import type { NormalizedOAuthProfile } from '@/src/auth/oauth/types';
 

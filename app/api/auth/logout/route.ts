@@ -1,5 +1,5 @@
 import { createApiRoute } from '@/src/http/route';
-import { signOutSession } from '@/src/auth.server';
+import { signOutSession } from '@/src/auth/session.server';
 
 export const POST = createApiRoute({
   action: 'auth.logout',

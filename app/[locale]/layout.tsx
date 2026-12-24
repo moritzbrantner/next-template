@@ -1,5 +1,5 @@
 import { routing } from '@/i18n/routing';
-import { I18nProvider } from '@/src/i18n';
+import { I18nProvider } from '@/src/i18n/client';
 import { resolveLocale } from '@/src/server/page-guards';
 
 import { DocumentLanguage } from './document-language';

@@ -10,7 +10,7 @@ import {
   Button,
 } from '@moritzbrantner/ui';
 import { LocalizedLink } from '@/i18n/server-link';
-import { getAuthSession } from '@/src/auth.server';
+import { getAuthSession } from '@/src/auth/session.server';
 import { createTranslator } from '@/src/i18n/messages';
 import { getUserBlogByTagUseCase } from '@/src/domain/blog/use-cases';
 import {
