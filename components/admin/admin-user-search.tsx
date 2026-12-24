@@ -15,7 +15,7 @@ import {
 } from '@moritzbrantner/ui';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
-import type { AdminUserSearchResult } from '@/src/domain/notifications/use-cases';
+import type { AdminUserSearchResult } from '@/src/domain/admin-users/directory';
 import { readProblemDetail } from '@/src/http/problem-client';
 import { useTranslations } from '@/src/i18n';
 

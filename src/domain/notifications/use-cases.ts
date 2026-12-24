@@ -1,3 +1,3 @@
-export * from './mapping';
+export * from './contracts';
 export * from './feed';
 export * from './admin-notifications';

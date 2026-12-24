@@ -22,7 +22,7 @@ import { getAuthSession } from '@/src/auth.server';
 import { sendAccountVerificationEmailForUser } from '@/src/auth/account-lifecycle';
 import { updateAdminUserStatusUseCase } from '@/src/domain/admin-users/use-cases';
 import { hasPermissionForRole } from '@/src/domain/authorization/service';
-import { getAdminUserDetailUseCase } from '@/src/domain/notifications/use-cases';
+import { getAdminUserDetailUseCase } from '@/src/domain/admin-users/directory';
 import { createTranslator } from '@/src/i18n/messages';
 import {
   notFoundUnlessFeatureEnabled,

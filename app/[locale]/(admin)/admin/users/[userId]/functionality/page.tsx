@@ -16,7 +16,7 @@ import { getAuthSession } from '@/src/auth.server';
 import { getAuthorizedAdminPageDefinitions } from '@/src/admin/pages';
 import type { FoundationFeatureKey } from '@/src/app-config/feature-keys';
 import { updateAdminUserFeatureAccessUseCase } from '@/src/domain/admin-users/use-cases';
-import { getAdminUserDetailUseCase } from '@/src/domain/notifications/use-cases';
+import { getAdminUserDetailUseCase } from '@/src/domain/admin-users/directory';
 import { listUserFoundationFeatureStates } from '@/src/foundation/features/access';
 import {
   notFoundUnlessFeatureEnabled,
