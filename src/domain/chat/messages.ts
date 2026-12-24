@@ -363,3 +363,56 @@ function parseChatMediaAttachment(value: unknown): ChatMediaAttachment | null {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
+export function resolveChatMessageKind(kind: string): ChatMessageKind {
+  return isChatMessageKind(kind) ? kind : 'text';
+}
+
+export type ChatMessageAction = {
+  action: 'pin' | 'unpin' | 'vote-poll' | 'toggle-todo';
+  optionId?: string;
+  itemId?: string;
+  completed?: boolean;
+};
+
+export type ChatMessageUpdate = {
+  metadata?: ChatMessageMetadata;
+  pinnedAt?: Date | null;
+};
+
+/** Turns an action on a stored message into the fields to change. */
+export function resolveChatMessageUpdate(
+  message: { kind: string; metadata: unknown },
+  input: ChatMessageAction,
+  actorUserId: string,
+): { ok: true; value: ChatMessageUpdate } | { ok: false; error: string } {
+  if (input.action === 'pin' || input.action === 'unpin') {
+    return {
+      ok: true,
+      value: { pinnedAt: input.action === 'pin' ? new Date() : null },
+    };
+  }
+
+  const kind = resolveChatMessageKind(message.kind);
+  const metadata = parseChatMessageMetadata(kind, message.metadata);
+
+  if (input.action === 'vote-poll') {
+    const updatedMetadata =
+      kind === 'poll' && input.optionId
+        ? voteInPollMetadata(metadata, input.optionId, actorUserId)
+        : null;
+
+    return updatedMetadata
+      ? { ok: true, value: { metadata: updatedMetadata } }
+      : { ok: false, error: 'Choose a poll option.' };
+  }
+
+  const updatedMetadata =
+    kind === 'todo' && input.itemId && input.completed !== undefined
+      ? toggleTodoMetadata(metadata, input.itemId, actorUserId, input.completed)
+      : null;
+
+  return updatedMetadata
+    ? { ok: true, value: { metadata: updatedMetadata } }
+    : { ok: false, error: 'Choose a todo item.' };
+}

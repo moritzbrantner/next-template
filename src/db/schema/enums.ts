@@ -1,6 +1,6 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 
-import { followerVisibilityRoles } from '@/src/social/follower-visibility';
+import { followerVisibilityRoles } from '@/src/profile/follower-visibility';
 
 export const roleEnum = pgEnum('Role', [
   'SUPERADMIN',

@@ -12,10 +12,10 @@ import {
   normalizeRolePermissionAssignments,
 } from '@/lib/authorization';
 import { getDb } from '@/src/db/client';
+import { SITE_CONFIG_TAG } from '@/src/site-config/cache';
 import { upsertSiteSetting } from '@/src/site-config/service';
 
 const AUTHORIZATION_SITE_SETTING_KEY = 'authorization.rolePermissions';
-const AUTHORIZATION_CACHE_TAG = 'site-config';
 const AUTHORIZATION_CACHE_TTL_SECONDS = 60;
 
 async function loadRolePermissionAssignments(): Promise<RolePermissionAssignments> {
@@ -42,7 +42,7 @@ const getCachedRolePermissionAssignments = unstable_cache(
   ['authorization-role-permissions'],
   {
     revalidate: AUTHORIZATION_CACHE_TTL_SECONDS,
-    tags: [AUTHORIZATION_CACHE_TAG],
+    tags: [SITE_CONFIG_TAG],
   },
 );
 

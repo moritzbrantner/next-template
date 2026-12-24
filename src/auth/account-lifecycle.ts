@@ -235,18 +235,8 @@ function validateSignupInput(
   const email = normalizeEmail(input.email);
   if (!email || !email.includes('@'))
     return { ok: false, error: 'A valid email is required.' };
-  if (input.password.length < 10)
-    return { ok: false, error: 'Password must be at least 10 characters.' };
-  if (
-    !/[A-Z]/.test(input.password) ||
-    !/[a-z]/.test(input.password) ||
-    !/\d/.test(input.password)
-  ) {
-    return {
-      ok: false,
-      error: 'Password must include uppercase, lowercase, and a number.',
-    };
-  }
+  const passwordValidation = validatePasswordStrength(input.password);
+  if (!passwordValidation.ok) return passwordValidation;
   if (input.name && input.name.trim().length > 80)
     return { ok: false, error: 'Display name must be 80 characters or fewer.' };
   return { ok: true };

@@ -5,11 +5,7 @@ import {
 } from '@/src/site-config/contracts';
 import type { AdminReportWindow } from '@/src/domain/admin-reports/use-cases';
 
-import {
-  activateDatabaseReadFallback,
-  hasActiveDatabaseReadFallback,
-  shouldUseDatabaseReadFallback,
-} from './database-read-fallback';
+import { readWithDatabaseFallback } from './database-read-fallback';
 import { siteConfigDefaults } from './defaults';
 import { listSiteSettingsByKeys } from './settings';
 
@@ -63,41 +59,29 @@ export async function getAdminAnalyticsSettings(): Promise<AdminAnalyticsSetting
 
 export async function getAnalyticsPruneStatus(): Promise<AnalyticsPruneStatus> {
   const analyticsSettings = await getAdminAnalyticsSettings();
+  const lastSuccessfulRunAt = await readWithDatabaseFallback<string | null>(
+    'getAnalyticsPruneStatus',
+    async () => {
+      const [latestRun] = await getDb().query.jobOutbox.findMany({
+        where: (table, { and: innerAnd, eq: innerEq }) =>
+          innerAnd(
+            innerEq(table.jobName, 'pruneAnalytics'),
+            innerEq(table.status, 'completed'),
+          ),
+        orderBy: (table, { desc }) => [desc(table.updatedAt)],
+        limit: 1,
+        columns: {
+          updatedAt: true,
+        },
+      });
 
-  if (hasActiveDatabaseReadFallback()) {
-    return {
-      pruningPolicy: `Prune page visits older than ${analyticsSettings.pageVisitRetentionDays} days.`,
-      lastSuccessfulRunAt: null,
-    };
-  }
+      return latestRun?.updatedAt.toISOString() ?? null;
+    },
+    null,
+  );
 
-  try {
-    const [latestRun] = await getDb().query.jobOutbox.findMany({
-      where: (table, { and: innerAnd, eq: innerEq }) =>
-        innerAnd(
-          innerEq(table.jobName, 'pruneAnalytics'),
-          innerEq(table.status, 'completed'),
-        ),
-      orderBy: (table, { desc }) => [desc(table.updatedAt)],
-      limit: 1,
-      columns: {
-        updatedAt: true,
-      },
-    });
-
-    return {
-      pruningPolicy: `Prune page visits older than ${analyticsSettings.pageVisitRetentionDays} days.`,
-      lastSuccessfulRunAt: latestRun?.updatedAt.toISOString() ?? null,
-    };
-  } catch (error) {
-    if (!shouldUseDatabaseReadFallback(error)) {
-      throw error;
-    }
-
-    activateDatabaseReadFallback(error, 'getAnalyticsPruneStatus');
-    return {
-      pruningPolicy: `Prune page visits older than ${analyticsSettings.pageVisitRetentionDays} days.`,
-      lastSuccessfulRunAt: null,
-    };
-  }
+  return {
+    pruningPolicy: `Prune page visits older than ${analyticsSettings.pageVisitRetentionDays} days.`,
+    lastSuccessfulRunAt,
+  };
 }

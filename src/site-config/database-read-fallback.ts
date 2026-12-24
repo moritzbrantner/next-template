@@ -18,7 +18,7 @@ const databaseReadFallbackErrorCodes = new Set([
   '42P01',
 ]);
 
-export function hasActiveDatabaseReadFallback() {
+function hasActiveDatabaseReadFallback() {
   return databaseReadFallbackExpiresAt > Date.now();
 }
 
@@ -97,10 +97,7 @@ function shouldLogBuildReadFallback(operation: string) {
   }
 }
 
-export function activateDatabaseReadFallback(
-  error: unknown,
-  operation: string,
-) {
+function activateDatabaseReadFallback(error: unknown, operation: string) {
   const now = Date.now();
 
   databaseReadFallbackExpiresAt = now + CACHE_TTL_MS;
@@ -114,5 +111,31 @@ export function activateDatabaseReadFallback(
     if (shouldLogBuildReadFallback(operation)) {
       logReadFallback(error, operation);
     }
+  }
+}
+
+/**
+ * Runs a read and answers with `fallback` while the database is unavailable.
+ * After an outage is seen, reads skip the database until the cache time is over.
+ * Errors that do not mean "unavailable" are thrown.
+ */
+export async function readWithDatabaseFallback<T>(
+  operation: string,
+  read: () => Promise<T>,
+  fallback: T,
+): Promise<T> {
+  if (hasActiveDatabaseReadFallback()) {
+    return fallback;
+  }
+
+  try {
+    return await read();
+  } catch (error) {
+    if (!shouldUseDatabaseReadFallback(error)) {
+      throw error;
+    }
+
+    activateDatabaseReadFallback(error, operation);
+    return fallback;
   }
 }

@@ -12,11 +12,7 @@ import {
 } from '@/src/site-config/contracts';
 
 import { CACHE_TTL_MS, SITE_CONFIG_TAG } from './cache';
-import {
-  activateDatabaseReadFallback,
-  hasActiveDatabaseReadFallback,
-  shouldUseDatabaseReadFallback,
-} from './database-read-fallback';
+import { readWithDatabaseFallback } from './database-read-fallback';
 import { featureFlagDefaults, siteConfigDefaults } from './defaults';
 
 let siteConfigCache:
@@ -58,10 +54,9 @@ async function loadPublicSiteConfig(): Promise<PublicSiteConfig> {
     return siteConfigCache.value;
   }
 
-  let value = getDefaultPublicSiteConfig();
-
-  if (!hasActiveDatabaseReadFallback()) {
-    try {
+  const value = await readWithDatabaseFallback<PublicSiteConfig>(
+    'getPublicSiteConfig',
+    async () => {
       const [settingRows, flagRows] = await Promise.all([
         getDb()
           .select()
@@ -91,7 +86,7 @@ async function loadPublicSiteConfig(): Promise<PublicSiteConfig> {
         ]),
       ) as Record<FeatureFlagKey, boolean>;
 
-      value = {
+      return {
         siteName: settings['site.name'],
         siteUrl: settings['site.url'],
         seo: {
@@ -105,14 +100,9 @@ async function loadPublicSiteConfig(): Promise<PublicSiteConfig> {
         },
         flags,
       };
-    } catch (error) {
-      if (!shouldUseDatabaseReadFallback(error)) {
-        throw error;
-      }
-
-      activateDatabaseReadFallback(error, 'getPublicSiteConfig');
-    }
-  }
+    },
+    getDefaultPublicSiteConfig(),
+  );
 
   siteConfigCache = {
     value,

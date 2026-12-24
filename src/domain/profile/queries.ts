@@ -6,6 +6,7 @@ import {
 import { buildProfileImageUrl } from '@/src/profile/object-storage';
 import { canViewerSeeFollower } from '@/src/profile/follower-visibility';
 
+import { resolveDisplayName } from './display-name';
 import type {
   ProfileError,
   ProfileFollowerEntry,
@@ -18,10 +19,7 @@ import {
   type ProfileUseCaseDeps,
   type ProfileUserRecord,
 } from './deps';
-import {
-  resolveProfileDisplayName,
-  toProfileDirectoryEntry,
-} from './directory-entry';
+import { toProfileDirectoryEntry } from './directory-entry';
 
 function toProfileFollowerEntry(user: ProfileUserRecord): ProfileFollowerEntry {
   return {
@@ -64,7 +62,7 @@ async function buildProfileView(
   return success({
     userId: user.id,
     tag: user.tag,
-    displayName: resolveProfileDisplayName(user),
+    displayName: resolveDisplayName(user),
     imageUrl: buildProfileImageUrl(user.image) ?? null,
     bannerImageUrl: buildProfileImageUrl(user.bannerImage) ?? null,
     followerCount,
@@ -151,7 +149,7 @@ export async function listProfileFollowersByTagUseCase(
     profile: {
       userId: user.id,
       tag: user.tag,
-      displayName: resolveProfileDisplayName(user),
+      displayName: resolveDisplayName(user),
     },
     followers: visibleFollowers.map(toProfileFollowerEntry),
     totalFollowerCount: followers.length,
@@ -197,7 +195,7 @@ export async function listProfileFollowingByTagUseCase(
     profile: {
       userId: user.id,
       tag: user.tag,
-      displayName: resolveProfileDisplayName(user),
+      displayName: resolveDisplayName(user),
     },
     following: following.map(toProfileDirectoryEntry),
     totalFollowingCount: following.length,

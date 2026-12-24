@@ -10,11 +10,7 @@ import {
 } from '@/src/site-config/contracts';
 
 import { SITE_CONFIG_TAG } from './cache';
-import {
-  activateDatabaseReadFallback,
-  hasActiveDatabaseReadFallback,
-  shouldUseDatabaseReadFallback,
-} from './database-read-fallback';
+import { readWithDatabaseFallback } from './database-read-fallback';
 import { siteConfigDefaults } from './defaults';
 import { invalidateSiteConfigCache } from './public-config';
 
@@ -27,24 +23,14 @@ type SiteSettingsRows = Awaited<
 >;
 
 export async function listSiteSettings() {
-  let rows: SiteSettingsRows;
-
-  if (hasActiveDatabaseReadFallback()) {
-    rows = [];
-  } else {
-    try {
-      rows = await getDb().query.siteSettings.findMany({
+  const rows = await readWithDatabaseFallback<SiteSettingsRows>(
+    'listSiteSettings',
+    () =>
+      getDb().query.siteSettings.findMany({
         orderBy: (table, { asc }) => [asc(table.key)],
-      });
-    } catch (error) {
-      if (!shouldUseDatabaseReadFallback(error)) {
-        throw error;
-      }
-
-      activateDatabaseReadFallback(error, 'listSiteSettings');
-      rows = [];
-    }
-  }
+      }),
+    [],
+  );
 
   return publicSiteSettingKeys.map((key) => ({
     key,
@@ -78,26 +64,16 @@ function parseBooleanSetting(value: string): boolean {
 }
 
 export async function listSiteSettingsByKeys(keys: readonly SiteSettingKey[]) {
-  let rows: SiteSettingsRows;
-
-  if (hasActiveDatabaseReadFallback()) {
-    rows = [];
-  } else {
-    try {
-      rows = await getDb().query.siteSettings.findMany({
+  const rows = await readWithDatabaseFallback<SiteSettingsRows>(
+    'listSiteSettingsByKeys',
+    () =>
+      getDb().query.siteSettings.findMany({
         where: (table, { inArray: innerInArray }) =>
           innerInArray(table.key, [...keys]),
         orderBy: (table, { asc }) => [asc(table.key)],
-      });
-    } catch (error) {
-      if (!shouldUseDatabaseReadFallback(error)) {
-        throw error;
-      }
-
-      activateDatabaseReadFallback(error, 'listSiteSettingsByKeys');
-      rows = [];
-    }
-  }
+      }),
+    [],
+  );
 
   return keys.map((key) => ({
     key,

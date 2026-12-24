@@ -4,14 +4,12 @@ import {
   type ServiceResult,
 } from '@/src/domain/shared/result';
 import {
-  isChatMessageKind,
   normalizeChatMessageInput,
   parseChatMessageMetadata,
-  toggleTodoMetadata,
-  voteInPollMetadata,
+  resolveChatMessageKind,
+  resolveChatMessageUpdate,
+  type ChatMessageAction,
   type ChatMessageInput,
-  type ChatMessageKind,
-  type ChatMessageMetadata,
 } from '@/src/domain/chat/messages';
 import {
   ChatMediaValidationError,
@@ -23,6 +21,7 @@ import {
 } from '@/src/profile/object-storage';
 import { buildProfileChatPath } from '@/src/profile/tags';
 
+import { resolveDisplayName } from './display-name';
 import type {
   ProfileChatMessage,
   ProfileChatPayload,
@@ -31,10 +30,7 @@ import type {
   ProfileMessagePayload,
 } from './contracts';
 import { getProfileUseCaseDeps, type ProfileUseCaseDeps } from './deps';
-import {
-  resolveProfileDisplayName,
-  toProfileDirectoryEntry,
-} from './directory-entry';
+import { toProfileDirectoryEntry } from './directory-entry';
 
 export async function sendProfileMessageUseCase(
   actorUserId: string,
@@ -94,7 +90,7 @@ export async function sendProfileMessageUseCase(
     });
   }
 
-  const senderName = resolveProfileDisplayName(senderUser);
+  const senderName = resolveDisplayName(senderUser);
   const createdMessage = await deps.createProfileMessageNotification({
     senderUserId: actorUserId,
     targetUserId,
@@ -173,7 +169,7 @@ export async function sendProfileMediaMessageUseCase(
     const validated = await validateChatMediaUpload(input.file);
     const uploaded = await uploadChatMedia(actorUserId, validated);
     const body = caption || validated.filename;
-    const senderName = resolveProfileDisplayName(senderUser);
+    const senderName = resolveDisplayName(senderUser);
 
     try {
       const createdMessage = await deps.createProfileMessageNotification({
@@ -219,11 +215,7 @@ export async function updateProfileChatMessageUseCase(
   actorUserId: string,
   input: {
     messageId: string;
-    action: 'pin' | 'unpin' | 'vote-poll' | 'toggle-todo';
-    optionId?: string;
-    itemId?: string;
-    completed?: boolean;
-  },
+  } & ChatMessageAction,
   deps: ProfileUseCaseDeps = getProfileUseCaseDeps(),
 ): Promise<ServiceResult<{ message: ProfileChatMessage }, ProfileError>> {
   const message = await deps.findProfileMessageById(input.messageId);
@@ -242,64 +234,15 @@ export async function updateProfileChatMessageUseCase(
     });
   }
 
-  const kind = resolveChatMessageKind(message.kind);
-  const metadata = parseChatMessageMetadata(kind, message.metadata);
-  let update: { metadata?: ChatMessageMetadata; pinnedAt?: Date | null };
+  const update = resolveChatMessageUpdate(message, input, actorUserId);
 
-  if (input.action === 'pin' || input.action === 'unpin') {
-    update = {
-      pinnedAt: input.action === 'pin' ? new Date() : null,
-    };
-  } else if (input.action === 'vote-poll') {
-    if (kind !== 'poll' || !input.optionId) {
-      return failure({
-        code: 'VALIDATION_ERROR',
-        message: 'Choose a poll option.',
-      });
-    }
-
-    const updatedMetadata = voteInPollMetadata(
-      metadata,
-      input.optionId,
-      actorUserId,
-    );
-
-    if (!updatedMetadata) {
-      return failure({
-        code: 'VALIDATION_ERROR',
-        message: 'Choose a poll option.',
-      });
-    }
-
-    update = { metadata: updatedMetadata };
-  } else {
-    if (kind !== 'todo' || !input.itemId || input.completed === undefined) {
-      return failure({
-        code: 'VALIDATION_ERROR',
-        message: 'Choose a todo item.',
-      });
-    }
-
-    const updatedMetadata = toggleTodoMetadata(
-      metadata,
-      input.itemId,
-      actorUserId,
-      input.completed,
-    );
-
-    if (!updatedMetadata) {
-      return failure({
-        code: 'VALIDATION_ERROR',
-        message: 'Choose a todo item.',
-      });
-    }
-
-    update = { metadata: updatedMetadata };
+  if (!update.ok) {
+    return failure({ code: 'VALIDATION_ERROR', message: update.error });
   }
 
   const updatedMessage = await deps.updateProfileMessage(
     input.messageId,
-    update,
+    update.value,
   );
 
   if (!updatedMessage || !updatedMessage.actorId) {
@@ -393,8 +336,4 @@ function toProfileChatMessage(message: {
     pinnedAt: message.pinnedAt?.toISOString() ?? null,
     createdAt: message.createdAt.toISOString(),
   };
-}
-
-function resolveChatMessageKind(kind: string): ChatMessageKind {
-  return isChatMessageKind(kind) ? kind : 'text';
 }

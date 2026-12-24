@@ -15,6 +15,7 @@ import {
 import { enqueueJob } from '@/src/jobs/service';
 import { buildProfileImageUrl } from '@/src/profile/object-storage';
 import { buildPublicProfileBlogPath } from '@/src/profile/tags';
+import { resolveDisplayName } from '@/src/domain/profile/display-name';
 
 type BlogAuthorRecord = {
   id: string;
@@ -197,19 +198,6 @@ function getBlogUseCaseDeps(): BlogUseCaseDeps {
   };
 }
 
-function resolveProfileDisplayName(
-  user: Pick<BlogAuthorRecord, 'name' | 'email'>,
-) {
-  const trimmedName = user.name?.trim();
-
-  if (trimmedName) {
-    return trimmedName;
-  }
-
-  const emailPrefix = user.email?.split('@')[0]?.trim();
-  return emailPrefix || 'User';
-}
-
 function normalizeBlogPost(post: BlogPostRecord): BlogPostSummary {
   return {
     id: post.id,
@@ -274,7 +262,7 @@ export async function getUserBlogUseCase(
   return success({
     userId: user.id,
     tag: user.tag,
-    displayName: resolveProfileDisplayName(user),
+    displayName: resolveDisplayName(user),
     imageUrl: buildProfileImageUrl(user.image) ?? null,
     posts: posts.map(normalizeBlogPost),
   });
@@ -322,7 +310,7 @@ export async function createBlogPostUseCase(
     });
   }
 
-  const authorDisplayName = resolveProfileDisplayName(user);
+  const authorDisplayName = resolveDisplayName(user);
   const { created, post } = await deps.createPost({
     userId,
     clientRequestId: input.clientRequestId,

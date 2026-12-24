@@ -7,6 +7,7 @@ import { buildProfileImageUrl } from '@/src/profile/object-storage';
 import type { NotificationFeedItem } from '@/src/domain/notifications/contracts';
 import { mapNotificationFeedItem } from '@/src/domain/notifications/feed-item';
 import { toIsoString, toRequiredIsoString } from '@/src/domain/shared/iso-date';
+import { resolveDisplayName } from '@/src/domain/profile/display-name';
 
 export type AdminUserStatus = 'active' | 'pending' | 'suspended' | 'disabled';
 
@@ -76,17 +77,6 @@ type UserRecord = {
   createdAt: Date;
   updatedAt: Date;
 };
-
-function resolveDisplayName(user: Pick<UserRecord, 'name' | 'email'>) {
-  const trimmedName = user.name?.trim();
-
-  if (trimmedName) {
-    return trimmedName;
-  }
-
-  const emailPrefix = user.email?.split('@')[0]?.trim();
-  return emailPrefix || 'User';
-}
 
 function resolveUserStatus(
   user: Pick<UserRecord, 'emailVerified' | 'lockoutUntil' | 'disabledAt'>,

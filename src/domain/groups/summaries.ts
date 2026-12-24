@@ -1,4 +1,5 @@
 import { buildProfileImageUrl } from '@/src/profile/object-storage';
+import { resolveDisplayName } from '@/src/domain/profile/display-name';
 
 import type {
   GroupPendingInvitation,
@@ -12,17 +13,6 @@ import type {
   PendingInvitationRow,
   UserRecord,
 } from './deps';
-
-function resolveDisplayName(user: Pick<UserRecord, 'name' | 'email'>) {
-  const trimmedName = user.name?.trim();
-
-  if (trimmedName) {
-    return trimmedName;
-  }
-
-  const emailPrefix = user.email?.split('@')[0]?.trim();
-  return emailPrefix || 'User';
-}
 
 export function toUserSummary(user: UserRecord): GroupUserSummary {
   return {

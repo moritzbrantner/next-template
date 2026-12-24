@@ -8,11 +8,7 @@ import {
 } from '@/src/site-config/contracts';
 
 import { SITE_CONFIG_TAG } from './cache';
-import {
-  activateDatabaseReadFallback,
-  hasActiveDatabaseReadFallback,
-  shouldUseDatabaseReadFallback,
-} from './database-read-fallback';
+import { readWithDatabaseFallback } from './database-read-fallback';
 import { featureFlagDefaults } from './defaults';
 import { invalidateSiteConfigCache } from './public-config';
 
@@ -21,24 +17,14 @@ type FeatureFlagRows = Awaited<
 >;
 
 export async function listFeatureFlags() {
-  let rows: FeatureFlagRows;
-
-  if (hasActiveDatabaseReadFallback()) {
-    rows = [];
-  } else {
-    try {
-      rows = await getDb().query.featureFlags.findMany({
+  const rows = await readWithDatabaseFallback<FeatureFlagRows>(
+    'listFeatureFlags',
+    () =>
+      getDb().query.featureFlags.findMany({
         orderBy: (table, { asc }) => [asc(table.key)],
-      });
-    } catch (error) {
-      if (!shouldUseDatabaseReadFallback(error)) {
-        throw error;
-      }
-
-      activateDatabaseReadFallback(error, 'listFeatureFlags');
-      rows = [];
-    }
-  }
+      }),
+    [],
+  );
 
   return featureFlagKeys.map((key) => ({
     key,

@@ -4,14 +4,12 @@ import {
   type ServiceResult,
 } from '@/src/domain/shared/result';
 import {
-  isChatMessageKind,
   normalizeChatMessageInput,
   parseChatMessageMetadata,
-  toggleTodoMetadata,
-  voteInPollMetadata,
+  resolveChatMessageKind,
+  resolveChatMessageUpdate,
+  type ChatMessageAction,
   type ChatMessageInput,
-  type ChatMessageKind,
-  type ChatMessageMetadata,
 } from '@/src/domain/chat/messages';
 import {
   ChatMediaValidationError,
@@ -45,10 +43,6 @@ export function toChatMessage(row: GroupMessageRow): GroupChatMessage {
     pinnedAt: row.pinnedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
   };
-}
-
-function resolveChatMessageKind(kind: string): ChatMessageKind {
-  return isChatMessageKind(kind) ? kind : 'text';
 }
 
 export async function getGroupMessagesUseCase(
@@ -239,11 +233,7 @@ export async function updateGroupChatMessageUseCase(
   input: {
     groupId: string;
     messageId: string;
-    action: 'pin' | 'unpin' | 'vote-poll' | 'toggle-todo';
-    optionId?: string;
-    itemId?: string;
-    completed?: boolean;
-  },
+  } & ChatMessageAction,
   deps: GroupUseCaseDeps = getGroupUseCaseDeps(),
 ): Promise<ServiceResult<{ message: GroupChatMessage }, GroupError>> {
   const [message, membership, actor] = await Promise.all([
@@ -273,62 +263,16 @@ export async function updateGroupChatMessageUseCase(
     });
   }
 
-  const kind = resolveChatMessageKind(message.kind);
-  const metadata = parseChatMessageMetadata(kind, message.metadata);
-  let update: { metadata?: ChatMessageMetadata; pinnedAt?: Date | null };
+  const update = resolveChatMessageUpdate(message, input, actorUserId);
 
-  if (input.action === 'pin' || input.action === 'unpin') {
-    update = {
-      pinnedAt: input.action === 'pin' ? new Date() : null,
-    };
-  } else if (input.action === 'vote-poll') {
-    if (kind !== 'poll' || !input.optionId) {
-      return failure({
-        code: 'VALIDATION_ERROR',
-        message: 'Choose a poll option.',
-      });
-    }
-
-    const updatedMetadata = voteInPollMetadata(
-      metadata,
-      input.optionId,
-      actorUserId,
-    );
-
-    if (!updatedMetadata) {
-      return failure({
-        code: 'VALIDATION_ERROR',
-        message: 'Choose a poll option.',
-      });
-    }
-
-    update = { metadata: updatedMetadata };
-  } else {
-    if (kind !== 'todo' || !input.itemId || input.completed === undefined) {
-      return failure({
-        code: 'VALIDATION_ERROR',
-        message: 'Choose a todo item.',
-      });
-    }
-
-    const updatedMetadata = toggleTodoMetadata(
-      metadata,
-      input.itemId,
-      actorUserId,
-      input.completed,
-    );
-
-    if (!updatedMetadata) {
-      return failure({
-        code: 'VALIDATION_ERROR',
-        message: 'Choose a todo item.',
-      });
-    }
-
-    update = { metadata: updatedMetadata };
+  if (!update.ok) {
+    return failure({ code: 'VALIDATION_ERROR', message: update.error });
   }
 
-  const updatedMessage = await deps.updateMessage(input.messageId, update);
+  const updatedMessage = await deps.updateMessage(
+    input.messageId,
+    update.value,
+  );
 
   if (!updatedMessage) {
     return failure({

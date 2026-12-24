@@ -11,11 +11,7 @@ import {
 import type { AppLocale } from '@/i18n/routing';
 
 import { CACHE_TTL_MS } from './cache';
-import {
-  activateDatabaseReadFallback,
-  hasActiveDatabaseReadFallback,
-  shouldUseDatabaseReadFallback,
-} from './database-read-fallback';
+import { readWithDatabaseFallback } from './database-read-fallback';
 
 export const siteAnnouncementStatuses = [
   'draft',
@@ -83,27 +79,17 @@ function isInvalidDate(value: Date | null | undefined) {
 export async function listAnnouncements(
   locale?: AppLocale,
 ): Promise<SiteAnnouncementRecord[]> {
-  let rows: SiteAnnouncementRows;
-
-  if (hasActiveDatabaseReadFallback()) {
-    rows = [];
-  } else {
-    try {
-      rows = await getDb().query.siteAnnouncements.findMany({
+  const rows = await readWithDatabaseFallback<SiteAnnouncementRows>(
+    'listAnnouncements',
+    () =>
+      getDb().query.siteAnnouncements.findMany({
         where: locale
           ? (table, { eq: equals }) => equals(table.locale, locale)
           : undefined,
         orderBy: (table, { desc }) => [desc(table.updatedAt)],
-      });
-    } catch (error) {
-      if (!shouldUseDatabaseReadFallback(error)) {
-        throw error;
-      }
-
-      activateDatabaseReadFallback(error, 'listAnnouncements');
-      rows = [];
-    }
-  }
+      }),
+    [],
+  );
 
   return rows.map((row) => ({
     id: row.id,
@@ -122,13 +108,10 @@ export async function listAnnouncements(
 async function loadActiveAnnouncements(locale: AppLocale) {
   const now = new Date();
 
-  let rows: SiteAnnouncementRows;
-
-  if (hasActiveDatabaseReadFallback()) {
-    rows = [];
-  } else {
-    try {
-      rows = await getDb().query.siteAnnouncements.findMany({
+  const rows = await readWithDatabaseFallback<SiteAnnouncementRows>(
+    'getActiveAnnouncements',
+    () =>
+      getDb().query.siteAnnouncements.findMany({
         where: (table, { and, eq: equals, gt, isNull, lte, or }) =>
           and(
             equals(table.locale, locale),
@@ -137,16 +120,9 @@ async function loadActiveAnnouncements(locale: AppLocale) {
             or(isNull(table.unpublishAt), gt(table.unpublishAt, now)),
           ),
         orderBy: (table, { desc }) => [desc(table.updatedAt)],
-      });
-    } catch (error) {
-      if (!shouldUseDatabaseReadFallback(error)) {
-        throw error;
-      }
-
-      activateDatabaseReadFallback(error, 'getActiveAnnouncements');
-      rows = [];
-    }
-  }
+      }),
+    [],
+  );
 
   return rows.map((row) => ({
     id: row.id,
@@ -170,24 +146,14 @@ export async function getActiveAnnouncements(locale: AppLocale) {
 }
 
 export async function getAnnouncementById(id: string) {
-  if (hasActiveDatabaseReadFallback()) {
-    return null;
-  }
-
-  let row;
-
-  try {
-    row = await getDb().query.siteAnnouncements.findFirst({
-      where: (table, { eq: equals }) => equals(table.id, id),
-    });
-  } catch (error) {
-    if (!shouldUseDatabaseReadFallback(error)) {
-      throw error;
-    }
-
-    activateDatabaseReadFallback(error, 'getAnnouncementById');
-    return null;
-  }
+  const row = await readWithDatabaseFallback(
+    'getAnnouncementById',
+    () =>
+      getDb().query.siteAnnouncements.findFirst({
+        where: (table, { eq: equals }) => equals(table.id, id),
+      }),
+    undefined,
+  );
 
   if (!row) {
     return null;
