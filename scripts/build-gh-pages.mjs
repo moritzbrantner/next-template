@@ -1,5 +1,13 @@
 import { createServer } from 'node:http';
-import { mkdir, readFile, rename, rm, stat } from 'node:fs/promises';
+import {
+  copyFile,
+  mkdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  utimes,
+} from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 
@@ -10,6 +18,8 @@ const repoRoot = process.cwd();
 const stashRoot = path.join(repoRoot, '.gh-pages-build-stash');
 const reportOutputPath = path.join(repoRoot, '.generated', 'unlighthouse');
 const reportJsonPath = path.join(reportOutputPath, 'ci-result.json');
+// A scan of the same files with the same base path: `ci-result.json` and its time in `scanned-at`.
+const reusedReportDir = process.env.UNLIGHTHOUSE_REPORT_DIR;
 const previewPort = Number.parseInt(
   process.env.GH_PAGES_PREVIEW_PORT ?? '4173',
   10,
@@ -326,6 +336,24 @@ function runUnlighthouse() {
   });
 }
 
+async function reuseReport(directory) {
+  const scannedAt = await readFile(path.join(directory, 'scanned-at'), 'utf8');
+  const time = new Date(scannedAt.trim());
+
+  await mkdir(reportOutputPath, { recursive: true });
+  await copyFile(path.join(directory, 'ci-result.json'), reportJsonPath);
+  // The report page shows the file's time as the time of the scan.
+  await utimes(reportJsonPath, time, time);
+}
+
+async function scanStaticExport() {
+  await runNextBuild();
+  staticServer = createStaticExportServer(path.join(repoRoot, 'out'));
+  await staticServer.start();
+  await waitForStaticExport(previewCheckUrl);
+  await runUnlighthouse();
+}
+
 function formatScore(score) {
   return `${Math.round(score * 100)}%`;
 }
@@ -387,13 +415,14 @@ try {
   }
 
   await rm(reportOutputPath, { force: true, recursive: true });
-  await runNextBuild();
-  staticServer = createStaticExportServer(path.join(repoRoot, 'out'));
-  await staticServer.start();
-  await waitForStaticExport(previewCheckUrl);
-  await runUnlighthouse();
+  if (reusedReportDir) {
+    await reuseReport(reusedReportDir);
+  } else {
+    await scanStaticExport();
+  }
+
   await assertUnlighthouseBudgets();
-  await staticServer.stop();
+  await staticServer?.stop();
   staticServer = null;
   await runNextBuild();
 } finally {
