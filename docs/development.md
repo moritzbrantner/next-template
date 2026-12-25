@@ -62,7 +62,9 @@ Playwright tests take their environment from `.env.example`, overridden by `.env
 
 ## GitHub Pages
 
-`bun run build:gh-pages` writes the static export of the public pages. The Pages workflow also runs Unlighthouse for every locale and includes the localized `/unlighthouse` report pages.
+`bun run build:gh-pages` writes the static export of the public pages. It runs Unlighthouse for every locale and includes the localized `/unlighthouse` report pages. With `UNLIGHTHOUSE_REPORT_DIR` it takes a finished scan instead.
+
+The Pages workflow starts when Validate has ended on `main`. It reuses Validate's scan of the same files, and scans again only if there is none.
 
 ## Before you commit
 
