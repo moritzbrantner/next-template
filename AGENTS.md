@@ -38,6 +38,7 @@ Change the source and run the generator instead of editing these:
 ## Checks
 
 - `bun run test` runs unit tests only. Add `bun run test:integration` for routes, auth and domain code; it needs no services, but its cold imports can time out on a busy machine.
+- Pull request CI runs everything below. Before a push, run `bun run lint` and the focused tests of what you changed; leave Unlighthouse, Storybook and the end-to-end suite to CI.
 - `bun run verify` is the full CI path and needs Docker.
 - Run end-to-end tests with `bun run test:with-services`, which stops the containers it started. `bun run services:clean` deletes the local database volumes.
 - Bun is not pinned: CI uses the latest stable version.
