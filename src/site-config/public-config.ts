@@ -13,7 +13,11 @@ import {
 
 import { CACHE_TTL_MS, SITE_CONFIG_TAG } from './cache';
 import { readWithDatabaseFallback } from './database-read-fallback';
-import { featureFlagDefaults, siteConfigDefaults } from './defaults';
+import {
+  featureFlagDefaults,
+  resolveFeatureFlag,
+  siteConfigDefaults,
+} from './defaults';
 
 let siteConfigCache:
   | {
@@ -21,10 +25,6 @@ let siteConfigCache:
       value: PublicSiteConfig;
     }
   | undefined;
-
-function normalizeBoolean(value: number) {
-  return value === 1;
-}
 
 export function invalidateSiteConfigCache() {
   siteConfigCache = undefined;
@@ -79,9 +79,9 @@ async function loadPublicSiteConfig(): Promise<PublicSiteConfig> {
       const flags = Object.fromEntries(
         featureFlagKeys.map((key) => [
           key,
-          normalizeBoolean(
-            flagRows.find((row) => row.key === key)?.enabled ??
-              (featureFlagDefaults[key] ? 1 : 0),
+          resolveFeatureFlag(
+            key,
+            flagRows.find((row) => row.key === key),
           ),
         ]),
       ) as Record<FeatureFlagKey, boolean>;

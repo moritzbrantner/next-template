@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { getEnv, resetEnvForTests } from '@/src/config/env';
@@ -149,6 +152,61 @@ describe('env parsing', () => {
     delete process.env.INTERNAL_CRON_SECRET;
 
     expect(() => getEnv()).toThrowError(/INTERNAL_CRON_SECRET/);
+  });
+
+  describe('public example secrets in production', () => {
+    const production = {
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://example',
+      AUTH_SECRET: 'own-auth-secret',
+      SITE_URL: 'https://app.example.com',
+      EMAIL_PROVIDER: 'smtp',
+      SMTP_HOST: 'smtp.example.com',
+      SMTP_PORT: '465',
+      SMTP_USER: 'mailer',
+      SMTP_PASSWORD: 'secret',
+      INTERNAL_CRON_SECRET: 'own-cron-secret',
+      PROFILE_IMAGE_STORAGE_BUCKET: 'images',
+      PROFILE_IMAGE_STORAGE_ACCESS_KEY_ID: 'key',
+      PROFILE_IMAGE_STORAGE_SECRET_ACCESS_KEY: 'own-storage-secret',
+      PROFILE_IMAGE_STORAGE_ENDPOINT: 'https://storage.example.com',
+      PROFILE_IMAGE_PUBLIC_BASE_URL: 'https://cdn.example.com',
+    };
+    const example = parseEnv(readFileSync('.env.example', 'utf8'));
+
+    it.each([
+      'AUTH_SECRET',
+      'INTERNAL_CRON_SECRET',
+      'PROFILE_IMAGE_STORAGE_SECRET_ACCESS_KEY',
+    ])('refuses %s from .env.example', (key) => {
+      Object.assign(process.env, production, { [key]: example[key] });
+
+      expect(() => getEnv()).toThrowError(
+        new RegExp(`${key} still has the public example value`),
+      );
+    });
+
+    it('accepts own secrets, and the bundled storage on the same machine', () => {
+      Object.assign(process.env, production);
+      expect(getEnv().auth.secret).toBe('own-auth-secret');
+
+      resetEnvForTests();
+      Object.assign(process.env, {
+        PROFILE_IMAGE_STORAGE_ENDPOINT: example.PROFILE_IMAGE_STORAGE_ENDPOINT,
+        PROFILE_IMAGE_STORAGE_SECRET_ACCESS_KEY:
+          example.PROFILE_IMAGE_STORAGE_SECRET_ACCESS_KEY,
+      });
+      expect(getEnv().storage.configured).toBe(true);
+    });
+
+    it('accepts the example secrets in development', () => {
+      Object.assign(process.env, {
+        DATABASE_URL: 'postgres://example',
+        AUTH_SECRET: example.AUTH_SECRET,
+      });
+
+      expect(getEnv().auth.secret).toBe(example.AUTH_SECRET);
+    });
   });
 
   it('requires SMTP settings when SMTP email delivery is selected', () => {

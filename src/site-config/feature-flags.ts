@@ -9,7 +9,7 @@ import {
 
 import { SITE_CONFIG_TAG } from './cache';
 import { readWithDatabaseFallback } from './database-read-fallback';
-import { featureFlagDefaults } from './defaults';
+import { resolveFeatureFlag } from './defaults';
 import { invalidateSiteConfigCache } from './public-config';
 
 type FeatureFlagRows = Awaited<
@@ -26,14 +26,15 @@ export async function listFeatureFlags() {
     [],
   );
 
-  return featureFlagKeys.map((key) => ({
-    key,
-    enabled:
-      rows.find((row) => row.key === key)?.enabled === 1
-        ? true
-        : featureFlagDefaults[key],
-    description: rows.find((row) => row.key === key)?.description ?? null,
-  }));
+  return featureFlagKeys.map((key) => {
+    const row = rows.find((candidate) => candidate.key === key);
+
+    return {
+      key,
+      enabled: resolveFeatureFlag(key, row),
+      description: row?.description ?? null,
+    };
+  });
 }
 
 export async function upsertFeatureFlag(
