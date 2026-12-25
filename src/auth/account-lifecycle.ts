@@ -1,6 +1,6 @@
-import { createHmac, randomInt } from 'node:crypto';
+import { createHash, createHmac, randomInt } from 'node:crypto';
 
-import { eq, like } from 'drizzle-orm';
+import { DrizzleQueryError, eq, like } from 'drizzle-orm';
 
 import { hashPassword } from '@/src/auth/password';
 import type { AppRole } from '@/src/domain/authorization';
@@ -34,8 +34,19 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+/** The token is random and long, so a plain hash is enough to protect it. */
 function hashToken(rawToken: string): string {
-  return Buffer.from(rawToken).toString('base64url');
+  return createHash('sha256').update(rawToken).digest('base64url');
+}
+
+/**
+ * A failed query carries its parameters, here the whole email with its link or
+ * code, so only the reason of the failure goes into the log.
+ */
+function withoutQueryParameters(error: unknown): unknown {
+  return error instanceof DrizzleQueryError
+    ? (error.cause ?? new Error('Database query failed'))
+    : error;
 }
 
 function createRawToken(): string {
@@ -292,10 +303,7 @@ async function queueEmailVerificationMessage(
   )}`;
 
   getLogger({ subsystem: 'auth' }).info(
-    {
-      email: input.email,
-      verificationUrl,
-    },
+    { email: input.email },
     'Email verification token issued',
   );
 
@@ -320,7 +328,7 @@ async function queueEmailVerificationMessage(
     });
   } catch (error) {
     getLogger({ subsystem: 'auth' }).error(
-      { email: input.email, err: error },
+      { email: input.email, err: withoutQueryParameters(error) },
       'Failed to send verification email',
     );
   }
@@ -462,10 +470,7 @@ export async function requestPasswordReset(
   });
 
   getLogger({ subsystem: 'auth' }).info(
-    {
-      email,
-      resetUrl,
-    },
+    { email },
     'Password reset token issued',
   );
 
@@ -487,7 +492,7 @@ export async function requestPasswordReset(
     });
   } catch (error) {
     getLogger({ subsystem: 'auth' }).error(
-      { email, err: error },
+      { email, err: withoutQueryParameters(error) },
       'Failed to send password reset email',
     );
   }
@@ -571,7 +576,7 @@ export async function requestLoginOneTimePassword(
     });
   } catch (error) {
     getLogger({ subsystem: 'auth' }).error(
-      { email, err: error },
+      { email, err: withoutQueryParameters(error) },
       'Failed to send login one-time password email',
     );
   }
