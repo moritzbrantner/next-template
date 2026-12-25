@@ -30,3 +30,11 @@ export const featureFlagDefaults: Record<FeatureFlagKey, boolean> = {
   'marketing.announcements': true,
   'analytics.pageVisits': true,
 };
+
+/** What an operator stored, or the default while nothing is stored. */
+export function resolveFeatureFlag(
+  key: FeatureFlagKey,
+  row: { enabled: number } | undefined,
+) {
+  return row ? row.enabled === 1 : featureFlagDefaults[key];
+}

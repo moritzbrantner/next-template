@@ -206,7 +206,7 @@ export function createE2EEnvironment(baseURL = getE2EBaseURL()) {
     ...process.env,
     E2E_BASE_URL: baseURL,
     DATABASE_URL: process.env.DATABASE_URL ?? getComposeDatabaseUrl(),
-    AUTH_SECRET: getEnvironmentValue('AUTH_SECRET', exampleEnvironment),
+    AUTH_SECRET: e2eValue('AUTH_SECRET'),
     SITE_URL: baseURL,
     AUTH_URL: baseURL,
     NEXTAUTH_URL: baseURL,

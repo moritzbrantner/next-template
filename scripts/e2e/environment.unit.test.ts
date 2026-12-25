@@ -59,7 +59,7 @@ describe('e2e environment', () => {
 
     const environment = createE2EEnvironment();
 
-    expect(environment.AUTH_SECRET).toBe('replace-with-a-long-random-secret');
+    expect(environment.AUTH_SECRET).toBe('e2e-auth-secret-0123456789abcdef');
     expect(environment.INTERNAL_CRON_SECRET).toBe('e2e-internal-cron-secret');
     expect(environment.EMAIL_FROM).toBe('no-reply@example.com');
     expect(environment.MAILPIT_BASE_URL).toBe('http://127.0.0.1:8025');

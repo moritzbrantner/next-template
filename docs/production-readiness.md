@@ -15,9 +15,11 @@ launch.
 - `INTERNAL_CRON_SECRET`
 - `IMAGE_REMOTE_HOSTS` for any external hosts rendered through `next/image`
 
-The secrets in `.env.example` and `docker-compose.yml` are public placeholders,
-and the app does not reject them. Generate your own `AUTH_SECRET`,
-`INTERNAL_CRON_SECRET` and storage credentials.
+The secrets in `.env.example` and `docker-compose.yml` are public placeholders.
+In production the app refuses to start with them; generate your own
+`AUTH_SECRET`, `INTERNAL_CRON_SECRET` and storage credentials. The one exception
+is the storage login while `PROFILE_IMAGE_STORAGE_ENDPOINT` points to the same
+machine.
 
 ## SMTP
 
