@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import {
   copyFile,
@@ -13,6 +14,7 @@ import path from 'node:path';
 
 import activeManifest from '../app.config.ts';
 import { routing } from '../i18n/routing.ts';
+import { findPathsOutsideBasePath } from './gh-pages-base-path-check.ts';
 
 const repoRoot = process.cwd();
 const stashRoot = path.join(repoRoot, '.gh-pages-build-stash');
@@ -407,6 +409,33 @@ async function assertUnlighthouseBudgets() {
   );
 }
 
+async function assertExportStaysInsideBasePath() {
+  const exportRoot = path.join(repoRoot, 'out');
+  const publicBasePath = `${githubPagesBasePath}/`;
+  const failures = findPathsOutsideBasePath({
+    publicBasePath,
+    html: await readFile(
+      path.join(exportRoot, routing.defaultLocale, 'index.html'),
+      'utf8',
+    ),
+    manifest: JSON.parse(
+      await readFile(path.join(exportRoot, 'manifest.webmanifest'), 'utf8'),
+    ),
+    hasFile: (relativePath) => existsSync(path.join(exportRoot, relativePath)),
+  });
+
+  if (failures.length > 0) {
+    throw new Error(
+      [
+        'Static export leaves its base path:',
+        ...failures.map((failure) => `- ${failure}`),
+      ].join('\n'),
+    );
+  }
+
+  console.log(`Service worker and manifest stay inside ${publicBasePath}.`);
+}
+
 let staticServer;
 
 try {
@@ -425,6 +454,7 @@ try {
   await staticServer?.stop();
   staticServer = null;
   await runNextBuild();
+  await assertExportStaysInsideBasePath();
 } finally {
   if (staticServer) {
     await staticServer.stop();

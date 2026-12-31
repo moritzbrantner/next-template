@@ -40,11 +40,18 @@ async function waitForServiceWorkerController() {
   });
 }
 
-export function AppServiceWorker() {
+export function AppServiceWorker({
+  scriptUrl,
+  scope,
+}: {
+  scriptUrl: string;
+  scope: string;
+}) {
+  // Without the base path, unlike `window.location.pathname`.
   const pathname = useNextPathname();
 
   const warmOfflineBlogEditorRoute = useEffectEvent(async () => {
-    if (!isBlogEditorPath(window.location.pathname)) {
+    if (!isBlogEditorPath(pathname)) {
       return;
     }
 
@@ -74,7 +81,7 @@ export function AppServiceWorker() {
     let cancelled = false;
 
     void navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
+      .register(scriptUrl, { scope })
       .then(async () => {
         await navigator.serviceWorker.ready;
 
@@ -92,7 +99,7 @@ export function AppServiceWorker() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [scriptUrl, scope]);
 
   useEffect(() => {
     if (
