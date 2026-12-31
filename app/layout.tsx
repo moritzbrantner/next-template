@@ -5,6 +5,8 @@ import { AppHydrationMarker } from '@/components/app-hydration-marker';
 import { AppServiceWorker } from '@/components/app-service-worker';
 import { DocumentBootstrap } from '@/components/document-bootstrap';
 import { AppSettingsProvider } from '@/src/settings/provider';
+import { serviceWorkerRegistration } from '@/src/runtime/base-path';
+import { publicBasePath } from '@/src/runtime/build-target';
 import { loadDocumentContext } from '@/src/runtime/document-context';
 import { getPublicSiteConfig } from '@/src/site-config/service';
 
@@ -54,7 +56,7 @@ export default async function RootLayout({
       <body className="antialiased">
         <DocumentBootstrap />
         <AppHydrationMarker />
-        <AppServiceWorker />
+        <AppServiceWorker {...serviceWorkerRegistration(publicBasePath)} />
         <AppSettingsProvider initialSettings={documentContext.settings}>
           {children}
         </AppSettingsProvider>

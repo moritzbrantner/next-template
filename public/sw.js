@@ -1,5 +1,11 @@
-const STATIC_CACHE = 'next-template-static-v1';
-const BLOG_PAGE_CACHE = 'next-template-blog-page-v1';
+// `/`, or the base path the app is served under, such as `/next-template/`.
+const SCOPE_PATH = new URL(self.registration.scope).pathname;
+// Cache storage belongs to the whole origin, which a site under a base path
+// shares with other sites. The prefix marks the caches of this worker, and
+// `activate` deletes no others.
+const CACHE_PREFIX = `next-template:${SCOPE_PATH}:`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v1`;
+const BLOG_PAGE_CACHE = `${CACHE_PREFIX}blog-page-v1`;
 const ACTIVE_CACHES = [STATIC_CACHE, BLOG_PAGE_CACHE];
 
 self.addEventListener('install', (event) => {
@@ -13,7 +19,10 @@ self.addEventListener('activate', (event) => {
       caches.keys().then((cacheNames) =>
         Promise.all(
           cacheNames.map((cacheName) => {
-            if (ACTIVE_CACHES.includes(cacheName)) {
+            if (
+              !cacheName.startsWith(CACHE_PREFIX) ||
+              ACTIVE_CACHES.includes(cacheName)
+            ) {
               return Promise.resolve();
             }
 
@@ -71,7 +80,14 @@ function isStaticAssetRequest(request, url) {
 }
 
 function isBlogEditorRoute(url) {
-  const segments = url.pathname.split('/').filter(Boolean);
+  if (!url.pathname.startsWith(SCOPE_PATH)) {
+    return false;
+  }
+
+  const segments = url.pathname
+    .slice(SCOPE_PATH.length)
+    .split('/')
+    .filter(Boolean);
   return (
     segments.length === 3 && segments[1] === 'profile' && segments[2] === 'blog'
   );
